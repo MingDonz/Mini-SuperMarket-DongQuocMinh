@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 using System;
@@ -9,6 +10,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Cashier")]
     public class CustomersController : ControllerBase
     {
         // ==========================================
@@ -266,23 +268,18 @@ namespace MiniSupermarket.API.Controllers
         // ==========================================
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
-            var customer = _customers.FirstOrDefault(
-                c => c.CustomerId == id
-            );
-
+            var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
             if (customer == null)
             {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy khách hàng cần xóa!"
-                });
+                return NotFound(new { message = "Không tìm thấy khách hàng cần xóa!" });
             }
 
             _customers.Remove(customer);
-
             return NoContent();
         }
     }
 }
+

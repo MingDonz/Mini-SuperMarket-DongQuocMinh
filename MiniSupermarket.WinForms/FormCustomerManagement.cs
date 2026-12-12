@@ -1,4 +1,5 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
@@ -15,21 +16,52 @@ namespace MiniSupermarket.WinForms
         {
             InitializeComponent() ;
 
-            //this.Shown += FormCustomerManagement_Load;
-
         }
 
-        // Tự động tải danh sách khách hàng khi mở Form
+        private HttpClient GetAuthenticatedClient()
+        {
+            if (!SessionManager.IsLoggedIn)
+            {
+                throw new Exception(
+                    "Bạn chưa đăng nhập hoặc phiên làm việc không hợp lệ!"
+                );
+            }
+
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7257/api/")
+            };
+
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue(
+                    "Bearer",
+                    SessionManager.JwtToken
+                );
+
+            return client;
+        }
+
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
-            ClearInputs();
+            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
+            // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
+            this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+
             await LoadCustomersAsync();
         }
+
 
 
         // Hàm dùng chung: Gọi API GET lấy danh sách khách hàng đổ lên DataGridView
         private async Task LoadCustomersAsync()
         {
+            var client = GetAuthenticatedClient();
             try
             {
                 var customers = await _client.GetFromJsonAsync<List<CustomerDto>>("customers");
