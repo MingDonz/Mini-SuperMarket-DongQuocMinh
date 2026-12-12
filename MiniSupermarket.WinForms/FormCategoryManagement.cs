@@ -6,13 +6,13 @@ using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace MiniSupermarket.WinForms
+namespace CleanHouse.WinForms
 {
     public partial class FormCategoryManagement : Form
     {
 
-        // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Đảm bảo số Port https://localhost:7123 khớp với API của bạn)
-        private static readonly HttpClient _client = new HttpClient
+        // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Đảm bảo số Port https://localhost:7257 khớp với API của bạn)
+        private static readonly HttpClient client = new HttpClient
         {
             BaseAddress = new Uri("https://localhost:7257/api/")
         };
@@ -26,6 +26,14 @@ namespace MiniSupermarket.WinForms
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+
+            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa Hàng hóa
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
             await LoadDataAsync();
         }
 
@@ -176,7 +184,7 @@ namespace MiniSupermarket.WinForms
             }
             try
             {
-                var result = await _client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
+                var result = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
             }
             catch (Exception)
@@ -196,6 +204,8 @@ namespace MiniSupermarket.WinForms
         // Chuyển sang màn hình Quản lý Khách hàng
         private void btnSwitchCustomer_Click(object sender, EventArgs e)
         {
+
+            //var customerForm = new FormCustomerManagement();
             var customerForm = Application.OpenForms.OfType<FormCustomerManagement>().FirstOrDefault();
             if (customerForm == null)
             {

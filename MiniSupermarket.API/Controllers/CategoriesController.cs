@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MiniSupermarket.API.Models;
+using CleanHouse.API.Models;
+using Microsoft.AspNetCore.Authorization;
 
-namespace MiniSupermarket.API.Controllers
+namespace CleanHouse.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/categories
     [ApiController]

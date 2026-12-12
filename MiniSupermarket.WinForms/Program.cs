@@ -1,4 +1,4 @@
-namespace MiniSupermarket.WinForms
+namespace CleanHouse.WinForms
 {
     internal static class Program
     {

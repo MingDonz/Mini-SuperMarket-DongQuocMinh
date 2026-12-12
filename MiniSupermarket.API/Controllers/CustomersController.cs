@@ -1,11 +1,11 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
-using MiniSupermarket.API.Models;
+using CleanHouse.API.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MiniSupermarket.API.Controllers
+namespace CleanHouse.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
