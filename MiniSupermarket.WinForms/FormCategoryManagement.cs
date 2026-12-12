@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -23,6 +24,24 @@ namespace CleanHouse.WinForms
             InitializeComponent();
         }
 
+        private HttpClient GetAuthenticatedClient()
+        {
+            if (!SessionManager.IsLoggedIn)
+            {
+                throw new Exception("Bạn chưa đăng nhập hoặc phiên làm việc không hợp lệ!");
+            }
+
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7257/api/")
+            };
+
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+
+            return client;
+        }
+
         // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
@@ -42,7 +61,8 @@ namespace CleanHouse.WinForms
         {
             try
             {
-                var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("categories");
+                var client = GetAuthenticatedClient();
+                var categories = await client.GetFromJsonAsync<List<CategoryDto>>("categories");
                 if (categories == null)
                 {
                     MessageBox.Show("API không trả về dữ liệu!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -87,7 +107,8 @@ namespace CleanHouse.WinForms
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
                 };
-                var response = await _client.PostAsJsonAsync("categories", newCat);
+                var client = GetAuthenticatedClient();
+                var response = await client.PostAsJsonAsync("categories", newCat);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -122,7 +143,8 @@ namespace CleanHouse.WinForms
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
                 };
-                var response = await _client.PutAsJsonAsync($"categories/{id}", updateCat);
+                var client = GetAuthenticatedClient();
+                var response = await client.PutAsJsonAsync($"categories/{id}", updateCat);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -154,7 +176,8 @@ namespace CleanHouse.WinForms
             {
                 try
                 {
-                    var response = await _client.DeleteAsync($"categories/{id}");
+                    var client = GetAuthenticatedClient();
+                    var response = await client.DeleteAsync($"categories/{id}");
                     if (response.IsSuccessStatusCode)
                     {
                         MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);

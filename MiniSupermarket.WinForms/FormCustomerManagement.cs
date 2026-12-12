@@ -1,16 +1,29 @@
-﻿using System.Net.Http.Json;
+﻿using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Windows.Forms;
 
 namespace CleanHouse.WinForms
 {
     public partial class FormCustomerManagement : Form
     {
-        // Kết nối đến API /api/customers (Đảm bảo Port khớp với Backend của bạn)
-        private static readonly HttpClient client = new HttpClient
+        private HttpClient GetAuthenticatedClient()
         {
-            BaseAddress = new Uri("https://localhost:7257/api/")
-        };
-       
+            if (!SessionManager.IsLoggedIn)
+            {
+                throw new Exception("Bạn chưa đăng nhập hoặc phiên làm việc không hợp lệ!");
+            }
+
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri("https://localhost:7257/api/")
+            };
+
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+
+            return client;
+        }
+
         public FormCustomerManagement()
         {
             InitializeComponent() ;
@@ -32,6 +45,7 @@ namespace CleanHouse.WinForms
         {
             try
             {
+                var client = GetAuthenticatedClient();
                 var customers = await client.GetFromJsonAsync<List<CustomerDto>>("customers");
                 dgvCustomers.DataSource = customers;
             }

@@ -53,7 +53,7 @@ namespace CleanHouse.WinForms
                     FormCategoryManagement mainForm = new FormCategoryManagement();
                     mainForm.FormClosed += (s, args) => this.Close();
                     this.Hide();
-                    mainForm.ShowDialog();
+                    mainForm.Show();
                 }
                 else
                 {
