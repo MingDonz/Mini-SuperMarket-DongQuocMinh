@@ -148,7 +148,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 1,
-                            Address = "123 Lê Lợi, Quận 1, TPHCM",
+                            Address = "123 Lê Lợi, Phường Bến Thành, TP.HCM",
                             CustomerName = "Trần Văn Hoàng",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0903123456",
@@ -157,7 +157,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 2,
-                            Address = "45 Điện Biên Phủ, Quận Bình Thạnh, TPHCM",
+                            Address = "45 Điện Biên Phủ, Phường Gia Định, TP.HCM",
                             CustomerName = "Nguyễn Thị Kim Loan",
                             MembershipRank = "Vàng",
                             PhoneNumber = "0918234567",
@@ -166,7 +166,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 3,
-                            Address = "88 Nam Kỳ Khởi Nghĩa, Quận 3, TPHCM",
+                            Address = "88 Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, TP.HCM",
                             CustomerName = "Lê Minh Trí",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0977345678",
@@ -175,7 +175,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 4,
-                            Address = "102 Quang Trung, Quận Gò Vấp, TPHCM",
+                            Address = "102 Quang Trung, Phường Gò Vấp, TP.HCM",
                             CustomerName = "Phạm Hồng Nhung",
                             MembershipRank = "Bạch Kim",
                             PhoneNumber = "0988456789",
@@ -184,7 +184,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 5,
-                            Address = "15 Phan Xích Long, Quận Phú Nhuận, TPHCM",
+                            Address = "15 Phan Xích Long, Phường Cầu Kiệu, TP.HCM",
                             CustomerName = "Võ Thành Nam",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0909567890",
@@ -193,7 +193,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 6,
-                            Address = "234 Hoàng Văn Thụ, Quận Tân Bình, TPHCM",
+                            Address = "234 Hoàng Văn Thụ, Phường Tân Sơn Hòa, TP.HCM",
                             CustomerName = "Đỗ Thị Mỹ Duyên",
                             MembershipRank = "Bạc",
                             PhoneNumber = "0933678901",
@@ -202,7 +202,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 7,
-                            Address = "312 Ba Tháng Hai, Quận 10, TPHCM",
+                            Address = "312 Ba Tháng Hai, Phường Hòa Hưng, TP.HCM",
                             CustomerName = "Hoàng Quốc Bảo",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0944789012",
@@ -211,7 +211,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 8,
-                            Address = "56 Nguyễn Thị Thập, Quận 7, TPHCM",
+                            Address = "56 Nguyễn Thị Thập, Phường Tân Hưng, TP.HCM",
                             CustomerName = "Bùi Lan Hương",
                             MembershipRank = "Vàng",
                             PhoneNumber = "0966890123",
@@ -220,7 +220,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 9,
-                            Address = "79 Kinh Dương Vương, Quận Bình Tân, TPHCM",
+                            Address = "79 Kinh Dương Vương, Phường An Lạc, TP.HCM",
                             CustomerName = "Đặng Tuấn Kiệt",
                             MembershipRank = "Chuẩn",
                             PhoneNumber = "0922901234",
@@ -229,11 +229,56 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             CustomerId = 10,
-                            Address = "18 Hoàng Diệu, Quận 4, TPHCM",
+                            Address = "18 Hoàng Diệu, Phường Xóm Chiếu, TP.HCM",
                             CustomerName = "Ngô Thanh Vân",
                             MembershipRank = "Bạch Kim",
                             PhoneNumber = "0971012345",
                             RewardPoints = 650
+                        },
+                        new
+                        {
+                            CustomerId = 11,
+                            Address = "405 Lê Văn Khương, Phường Thới An, TP.HCM",
+                            CustomerName = "Trương Đình Trọng",
+                            MembershipRank = "Chuẩn",
+                            PhoneNumber = "0982123456",
+                            RewardPoints = 30
+                        },
+                        new
+                        {
+                            CustomerId = 12,
+                            Address = "123 Long Thuận, Phường Long Phước, TP.HCM",
+                            CustomerName = "Lý Mỹ Lệ",
+                            MembershipRank = "Bạc",
+                            PhoneNumber = "0904234567",
+                            RewardPoints = 180
+                        },
+                        new
+                        {
+                            CustomerId = 13,
+                            Address = "67 Lũy Bán Bích, Phường Phú Thạnh, TP.HCM",
+                            CustomerName = "Vũ Đức Thịnh",
+                            MembershipRank = "Bạc",
+                            PhoneNumber = "0915345678",
+                            RewardPoints = 290
+                        },
+                        new
+                        {
+                            CustomerId = 14,
+                            Address = "142 Phạm Thế Hiển, Phường Chánh Hưng, TP.HCM",
+                            CustomerName = "Phan Bích Thủy",
+                            MembershipRank = "Vàng",
+                            PhoneNumber = "0936456789",
+                            RewardPoints = 480
+                        },
+                        new
+                        {
+                            CustomerId = 15,
+                            Address = "89 An Dương Vương, Phường An Đông, TP.HCM",
+                            CustomerName = "Dương Gia Huy",
+                            MembershipRank = "Chuẩn",
+                            PhoneNumber = "0977567890",
+                            RewardPoints = 0
                         });
                 });
 
@@ -1075,7 +1120,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 1,
-                            Address = "KCN Tây Bắc Củ Chi, TPHCM",
+                            Address = "KCN Tây Bắc Củ Chi, Xã Tân An Hội, TP.HCM",
                             ContactName = "Anh Tuấn",
                             PhoneNumber = "02838221234",
                             SupplierName = "Công ty TNHH Unilever Việt Nam"
@@ -1083,7 +1128,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 2,
-                            Address = "KCN Đồng An, Bình Dương",
+                            Address = "KCN Đồng An, Phường Bình Hòa, TP.HCM",
                             ContactName = "Chị Lan",
                             PhoneNumber = "02839101234",
                             SupplierName = "Công ty TNHH Procter & Gamble Việt Nam"
@@ -1091,7 +1136,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 3,
-                            Address = "Quận Bình Tân, TPHCM",
+                            Address = "Phường Bình Tân, TP.HCM",
                             ContactName = "Anh Hùng",
                             PhoneNumber = "02839601234",
                             SupplierName = "Công ty CP Bột giặt Lix"
@@ -1099,7 +1144,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 4,
-                            Address = "Quận 12, TPHCM",
+                            Address = "Phường Tân Thới Hiệp, TP.HCM",
                             ContactName = "Chị Mai",
                             PhoneNumber = "02838761234",
                             SupplierName = "Công ty TNHH Mỹ Hảo"
@@ -1107,7 +1152,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 5,
-                            Address = "KCN Amata, Đồng Nai",
+                            Address = "KCN Amata, Phường Long Bình, TP. Đồng Nai",
                             ContactName = "Anh Nam",
                             PhoneNumber = "02838251234",
                             SupplierName = "Công ty TNHH Kao Việt Nam"
@@ -1115,7 +1160,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 6,
-                            Address = "KCN Tân Tạo, TPHCM",
+                            Address = "KCN Tân Tạo, Phường Tân Tạo, TP.HCM",
                             ContactName = "Anh Sơn",
                             PhoneNumber = "02837561234",
                             SupplierName = "Công ty TNHH Hóa chất Đại Việt"
@@ -1123,7 +1168,7 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 7,
-                            Address = "Quận Gò Vấp, TPHCM",
+                            Address = "Phường Gò Vấp, TP.HCM",
                             ContactName = "Chị Hương",
                             PhoneNumber = "0903111222",
                             SupplierName = "Nhà phân phối An Phát"
@@ -1131,10 +1176,66 @@ namespace CleanHouse.API.Migrations
                         new
                         {
                             SupplierId = 8,
-                            Address = "Quận Tân Bình, TPHCM",
+                            Address = "Phường Tân Bình, TP.HCM",
                             ContactName = "Anh Khang",
                             PhoneNumber = "0918333444",
                             SupplierName = "Công ty TNHH Thương mại Minh Khang"
+                        },
+                        new
+                        {
+                            SupplierId = 9,
+                            Address = "KCN Sóng Thần, Phường Dĩ An, TP.HCM",
+                            ContactName = "Chị Thảo",
+                            PhoneNumber = "02839112233",
+                            SupplierName = "Công ty TNHH SC Johnson Việt Nam"
+                        },
+                        new
+                        {
+                            SupplierId = 10,
+                            Address = "Phường Chánh Hưng, TP.HCM",
+                            ContactName = "Anh Dũng",
+                            PhoneNumber = "02838665544",
+                            SupplierName = "Công ty CP Hóa phẩm Tẩy rửa Miền Nam"
+                        },
+                        new
+                        {
+                            SupplierId = 11,
+                            Address = "Phường Bình Thạnh, TP.HCM",
+                            ContactName = "Chị Hạnh",
+                            PhoneNumber = "0909777888",
+                            SupplierName = "Nhà phân phối Tân Tiến"
+                        },
+                        new
+                        {
+                            SupplierId = 12,
+                            Address = "Phường Diên Hồng, TP.HCM",
+                            ContactName = "Anh Gia",
+                            PhoneNumber = "0912555666",
+                            SupplierName = "Công ty TNHH Thương mại Dịch vụ Hoàng Gia"
+                        },
+                        new
+                        {
+                            SupplierId = 13,
+                            Address = "KCN Lê Minh Xuân, Xã Bình Lợi, TP.HCM",
+                            ContactName = "Anh Phương",
+                            PhoneNumber = "02837559988",
+                            SupplierName = "Công ty TNHH Hóa chất Phương Nam"
+                        },
+                        new
+                        {
+                            SupplierId = 14,
+                            Address = "Phường Thủ Đức, TP.HCM",
+                            ContactName = "Anh Đức",
+                            PhoneNumber = "0938111222",
+                            SupplierName = "Nhà phân phối Đức Anh"
+                        },
+                        new
+                        {
+                            SupplierId = 15,
+                            Address = "Phường Bình Tân, TP.HCM",
+                            ContactName = "Chị Việt",
+                            PhoneNumber = "02839663322",
+                            SupplierName = "Công ty TNHH Sản xuất Thương mại Việt Clean"
                         });
                 });
 
