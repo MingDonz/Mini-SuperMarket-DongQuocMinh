@@ -1,68 +1,53 @@
-﻿using System.Net.Http.Json;
-using System.Text.Json;
-
 namespace CleanHouse.WinForms
 {
     public partial class FormLogin : Form
     {
-
-        // Khởi tạo HttpClient trỏ đến địa chỉ của Web API Backend (Kiểm tra lại Port)
-        private static readonly HttpClient _client = new HttpClient
-        {
-            BaseAddress = new Uri("https://localhost:7257/api/")
-        };
-
         public FormLogin()
         {
             InitializeComponent();
+            Text = "Đăng nhập - Clean House POS";
+            AcceptButton = btnLogin;
+            txtPass.UseSystemPasswordChar = true;
         }
 
-        // Sự kiện khi người dùng bấm nút Đăng nhập
         private async void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
 
-            // Kiểm tra ràng buộc cơ bản phía Client
-
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!",
+                    "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            btnLogin.Enabled = false;
             try
             {
-                // Đóng gói dữ liệu gửi lên endpoint POST /api/auth/login
-                var loginData = new { Username = username, Password = password };
-                var response = await _client.PostAsJsonAsync("auth/login", loginData);
-
-                if (response.IsSuccessStatusCode)
+                // POST /api/auth/login, kiểm tra bảng Users trong SQL Server.
+                if (await ApiClientService.LoginAsync(username, password))
                 {
-                    // Đọc chuỗi JSON trả về từ Server khi đăng nhập thành công
-                    var jsonString = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(jsonString);
-
-                    // Trích xuất Token và Role lưu vào lớp tĩnh SessionManager dùng chung toàn ứng dụng
-                    SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
-                    SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                    // Mở Form quản lý chính (FormCategoryManagement) và ẩn Form đăng nhập đi
-                    FormCategoryManagement mainForm = new FormCategoryManagement();
-                    mainForm.FormClosed += (s, args) => this.Close();
-                    this.Hide();
-                    mainForm.Show();
+                    // Program.cs mở FormMainShell theo vai trò trong SessionManager.
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
                 else
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Sai tài khoản, mật khẩu hoặc tài khoản đã bị khóa!",
+                        "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối đến Server: " + ex.Message, "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Lỗi kết nối đến Server (kiểm tra API đang chạy ở https://localhost:7257): "
+                    + ex.Message,
+                    "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnLogin.Enabled = true;
             }
         }
     }
