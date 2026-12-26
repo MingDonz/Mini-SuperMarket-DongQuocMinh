@@ -27,31 +27,52 @@ namespace CleanHouse.WinForms
             Controls.Add(card);
             card.SendToBack();
 
+            // Dải thương hiệu ở đầu thẻ: nền nhấn, chữ trắng, vạch trang trí dưới.
+            var headerBand = new Panel
+            {
+                Location = new Point(70, 70),
+                Size = new Size(420, 118),
+                BackColor = UiTheme.Accent
+            };
+            Controls.Add(headerBand);
+            headerBand.BringToFront();
+
             var lblBrand = new Label
             {
                 Text = "Clean House",
                 AutoSize = false,
-                Size = new Size(420, 40),
-                Location = new Point(70, 104),
+                Size = new Size(420, 42),
+                Location = new Point(70, 92),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = UiTheme.Font(24, FontStyle.Bold),
-                ForeColor = UiTheme.Sidebar,
-                BackColor = UiTheme.Surface
+                Font = UiTheme.Font(25, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = UiTheme.Accent
             };
             Controls.Add(lblBrand);
+            lblBrand.BringToFront();
 
             var lblSub = new Label
             {
-                Text = "POS & Inventory - Đăng nhập hệ thống",
+                Text = "POS & Inventory",
                 AutoSize = false,
                 Size = new Size(420, 24),
-                Location = new Point(70, 148),
+                Location = new Point(70, 138),
                 TextAlign = ContentAlignment.MiddleCenter,
-                Font = UiTheme.Font(10.5f),
-                ForeColor = UiTheme.Muted,
-                BackColor = UiTheme.Surface
+                Font = UiTheme.Font(11),
+                ForeColor = Color.FromArgb(219, 234, 254),
+                BackColor = UiTheme.Accent
             };
             Controls.Add(lblSub);
+            lblSub.BringToFront();
+
+            var accentLine = new Panel
+            {
+                Location = new Point(70, 188),
+                Size = new Size(420, 5),
+                BackColor = UiTheme.Success
+            };
+            Controls.Add(accentLine);
+            accentLine.BringToFront();
 
             // Hai nhãn Designer cũ: đổi chữ và đưa lên trên ô nhập.
             var labels = Controls.OfType<Label>()
@@ -59,17 +80,17 @@ namespace CleanHouse.WinForms
                 .OrderBy(l => l.Top)
                 .ToList();
             if (labels.Count >= 1)
-                ConfigureFieldLabel(labels[0], "Tài khoản", 206);
+                ConfigureFieldLabel(labels[0], "Tài khoản", 216);
             if (labels.Count >= 2)
-                ConfigureFieldLabel(labels[1], "Mật khẩu", 292);
+                ConfigureFieldLabel(labels[1], "Mật khẩu", 304);
 
-            txtUser.Location = new Point(110, 234);
+            txtUser.Location = new Point(110, 244);
             txtUser.Size = new Size(340, 36);
             txtUser.PlaceholderText = "Nhập tên đăng nhập";
             UiTheme.StyleInput(txtUser);
             txtUser.BringToFront();
 
-            txtPass.Location = new Point(110, 320);
+            txtPass.Location = new Point(110, 332);
             txtPass.Size = new Size(340, 36);
             txtPass.PlaceholderText = "Nhập mật khẩu";
             UiTheme.StyleInput(txtPass);
@@ -79,7 +100,7 @@ namespace CleanHouse.WinForms
             {
                 Text = "Hiện mật khẩu",
                 AutoSize = true,
-                Location = new Point(110, 368),
+                Location = new Point(110, 382),
                 Font = UiTheme.Font(10),
                 ForeColor = UiTheme.Text,
                 BackColor = UiTheme.Surface
@@ -87,9 +108,10 @@ namespace CleanHouse.WinForms
             chkShowPassword.CheckedChanged += (_, _) =>
                 txtPass.UseSystemPasswordChar = !chkShowPassword.Checked;
             Controls.Add(chkShowPassword);
+            chkShowPassword.BringToFront();
 
             btnLogin.Text = "ĐĂNG NHẬP";
-            btnLogin.Location = new Point(110, 408);
+            btnLogin.Location = new Point(110, 424);
             btnLogin.Size = new Size(340, 48);
             UiTheme.StyleButton(btnLogin, UiTheme.ButtonKind.Primary);
             btnLogin.Font = UiTheme.Font(12, FontStyle.Bold);
@@ -107,6 +129,7 @@ namespace CleanHouse.WinForms
                 BackColor = UiTheme.Sidebar
             };
             Controls.Add(lblFooter);
+            lblFooter.BringToFront();
 
             txtUser.Focus();
         }
