@@ -45,9 +45,11 @@ namespace CleanHouse.WinForms
             cartPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
                                AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(cartPanel);
+            cartPanel.SendToBack();
             var payPanel = UiTheme.Card(682, 8, 344, 600);
             payPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             Controls.Add(payPanel);
+            payPanel.SendToBack();
             Controls.Add(UiTheme.SectionTitle("GIỎ HÀNG", 16, 14));
             Controls.Add(UiTheme.SectionTitle("THANH TOÁN", 690, 14));
 
