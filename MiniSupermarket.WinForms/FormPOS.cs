@@ -281,7 +281,7 @@ namespace CleanHouse.WinForms
             int pInner = payWidth - 16;
             foreach (Control control in Controls)
             {
-                if (control == _payPanel)
+                if (control == _payPanel || control == btnScanBarcode)
                     continue;
                 if (control.Tag is not int)
                 {
