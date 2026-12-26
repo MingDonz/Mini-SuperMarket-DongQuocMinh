@@ -1,9 +1,6 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
-
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
 namespace CleanHouse.API.Migrations
 {
@@ -13,477 +10,192 @@ namespace CleanHouse.API.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "Categories",
-                columns: table => new
-                {
-                    CategoryId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CategoryName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Categories", x => x.CategoryId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Customers",
-                columns: table => new
-                {
-                    CustomerId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CustomerName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
-                    RewardPoints = table.Column<int>(type: "int", nullable: false),
-                    MembershipRank = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Customers", x => x.CustomerId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Suppliers",
-                columns: table => new
-                {
-                    SupplierId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SupplierName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    ContactName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Suppliers", x => x.SupplierId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Users",
-                columns: table => new
-                {
-                    UserId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Username = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Role = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Users", x => x.UserId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Orders",
-                columns: table => new
-                {
-                    OrderId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrderCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CustomerId = table.Column<int>(type: "int", nullable: false),
-                    CashierUsername = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PaymentMethod = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    TotalItems = table.Column<int>(type: "int", nullable: false),
-                    FinalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    RewardPoints = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Orders", x => x.OrderId);
-                    table.ForeignKey(
-                        name: "FK_Orders_Customers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalTable: "Customers",
-                        principalColumn: "CustomerId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "GoodsReceipts",
-                columns: table => new
-                {
-                    GoodsReceiptId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ReceiptCode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    SupplierId = table.Column<int>(type: "int", nullable: false),
-                    WarehouseUsername = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Note = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GoodsReceipts", x => x.GoodsReceiptId);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceipts_Suppliers_SupplierId",
-                        column: x => x.SupplierId,
-                        principalTable: "Suppliers",
-                        principalColumn: "SupplierId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Products",
-                columns: table => new
-                {
-                    ProductId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Barcode = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ProductName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Unit = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    CostPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    StockQuantity = table.Column<int>(type: "int", nullable: false),
-                    MinStockQuantity = table.Column<int>(type: "int", nullable: false),
-                    CategoryId = table.Column<int>(type: "int", nullable: false),
-                    SupplierId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Products", x => x.ProductId);
-                    table.ForeignKey(
-                        name: "FK_Products_Categories_CategoryId",
-                        column: x => x.CategoryId,
-                        principalTable: "Categories",
-                        principalColumn: "CategoryId",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Products_Suppliers_SupplierId",
-                        column: x => x.SupplierId,
-                        principalTable: "Suppliers",
-                        principalColumn: "SupplierId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "GoodsReceiptDetails",
-                columns: table => new
-                {
-                    GoodsReceiptDetailId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    GoodsReceiptId = table.Column<int>(type: "int", nullable: false),
-                    ProductId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    ImportPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    LineTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_GoodsReceiptDetails", x => x.GoodsReceiptDetailId);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceiptDetails_GoodsReceipts_GoodsReceiptId",
-                        column: x => x.GoodsReceiptId,
-                        principalTable: "GoodsReceipts",
-                        principalColumn: "GoodsReceiptId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_GoodsReceiptDetails_Products_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Products",
-                        principalColumn: "ProductId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "OrderDetails",
-                columns: table => new
-                {
-                    OrderDetailId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    OrderId = table.Column<int>(type: "int", nullable: false),
-                    ProductId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    UnitPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    LineTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrderDetails", x => x.OrderDetailId);
-                    table.ForeignKey(
-                        name: "FK_OrderDetails_Orders_OrderId",
-                        column: x => x.OrderId,
-                        principalTable: "Orders",
-                        principalColumn: "OrderId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_OrderDetails_Products_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Products",
-                        principalColumn: "ProductId",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.InsertData(
-                table: "Categories",
-                columns: new[] { "CategoryId", "CategoryName", "Description" },
-                values: new object[,]
-                {
-                    { 1, "Nước giặt & xả vải", "Nước giặt, bột giặt, nước xả vải các loại" },
-                    { 2, "Nước rửa chén", "Nước rửa chén bát, gel rửa chén, miếng rửa chén" },
-                    { 3, "Lau sàn & vệ sinh nhà cửa", "Nước lau sàn, xịt vệ sinh bề mặt, khăn lau đa năng" },
-                    { 4, "Tẩy rửa nhà tắm & toilet", "Nước tẩy toilet, tẩy cặn nhà tắm, thông tắc cống" },
-                    { 5, "Chăm sóc cá nhân", "Xà phòng tắm, dầu gội, sữa tắm, kem đánh răng" },
-                    { 6, "Khử mùi & diệt khuẩn", "Xịt khử mùi phòng, gel thơm, dung dịch diệt khuẩn" },
-                    { 7, "Dụng cụ vệ sinh", "Cây lau nhà, chổi, bàn chải, găng tay cao su" },
-                    { 8, "Hóa chất tẩy công nghiệp", "Nước Javel, bột tẩy trắng, hóa chất tẩy rửa đậm đặc" },
-                    { 9, "Giấy & khăn lau", "Khăn giấy rút, giấy vệ sinh, khăn ướt" },
-                    { 10, "Túi rác & đóng gói", "Túi rác sinh học, bao xốp, màng bọc thực phẩm" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Customers",
-                columns: new[] { "CustomerId", "Address", "CustomerName", "MembershipRank", "PhoneNumber", "RewardPoints" },
-                values: new object[,]
-                {
-                    { 1, "123 Lê Lợi, Quận 1, TPHCM", "Trần Văn Hoàng", "Bạc", "0903123456", 120 },
-                    { 2, "45 Điện Biên Phủ, Quận Bình Thạnh, TPHCM", "Nguyễn Thị Kim Loan", "Vàng", "0918234567", 350 },
-                    { 3, "88 Nam Kỳ Khởi Nghĩa, Quận 3, TPHCM", "Lê Minh Trí", "Chuẩn", "0977345678", 45 },
-                    { 4, "102 Quang Trung, Quận Gò Vấp, TPHCM", "Phạm Hồng Nhung", "Bạch Kim", "0988456789", 520 },
-                    { 5, "15 Phan Xích Long, Quận Phú Nhuận, TPHCM", "Võ Thành Nam", "Chuẩn", "0909567890", 80 },
-                    { 6, "234 Hoàng Văn Thụ, Quận Tân Bình, TPHCM", "Đỗ Thị Mỹ Duyên", "Bạc", "0933678901", 210 },
-                    { 7, "312 Ba Tháng Hai, Quận 10, TPHCM", "Hoàng Quốc Bảo", "Chuẩn", "0944789012", 15 },
-                    { 8, "56 Nguyễn Thị Thập, Quận 7, TPHCM", "Bùi Lan Hương", "Vàng", "0966890123", 410 },
-                    { 9, "79 Kinh Dương Vương, Quận Bình Tân, TPHCM", "Đặng Tuấn Kiệt", "Chuẩn", "0922901234", 95 },
-                    { 10, "18 Hoàng Diệu, Quận 4, TPHCM", "Ngô Thanh Vân", "Bạch Kim", "0971012345", 650 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Suppliers",
-                columns: new[] { "SupplierId", "Address", "ContactName", "PhoneNumber", "SupplierName" },
-                values: new object[,]
-                {
-                    { 1, "KCN Tây Bắc Củ Chi, TPHCM", "Anh Tuấn", "02838221234", "Công ty TNHH Unilever Việt Nam" },
-                    { 2, "KCN Đồng An, Bình Dương", "Chị Lan", "02839101234", "Công ty TNHH Procter & Gamble Việt Nam" },
-                    { 3, "Quận Bình Tân, TPHCM", "Anh Hùng", "02839601234", "Công ty CP Bột giặt Lix" },
-                    { 4, "Quận 12, TPHCM", "Chị Mai", "02838761234", "Công ty TNHH Mỹ Hảo" },
-                    { 5, "KCN Amata, Đồng Nai", "Anh Nam", "02838251234", "Công ty TNHH Kao Việt Nam" },
-                    { 6, "KCN Tân Tạo, TPHCM", "Anh Sơn", "02837561234", "Công ty TNHH Hóa chất Đại Việt" },
-                    { 7, "Quận Gò Vấp, TPHCM", "Chị Hương", "0903111222", "Nhà phân phối An Phát" },
-                    { 8, "Quận Tân Bình, TPHCM", "Anh Khang", "0918333444", "Công ty TNHH Thương mại Minh Khang" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Users",
-                columns: new[] { "UserId", "FullName", "IsActive", "PasswordHash", "Role", "Username" },
-                values: new object[,]
-                {
-                    { 1, "Nguyễn Quản Trị", true, "admin@123", "Admin", "admin" },
-                    { 2, "Trần Cửa Hàng Trưởng", true, "manager@123", "Admin", "manager01" },
-                    { 3, "Lê Thu Ngân 1", true, "cashier@123", "Cashier", "cashier01" },
-                    { 4, "Phạm Thu Ngân 2", true, "cashier@123", "Cashier", "cashier02" },
-                    { 5, "Hoàng Thu Ngân 3", true, "cashier@123", "Cashier", "cashier03" },
-                    { 6, "Đặng Thủ Kho 1", true, "wh@123", "Warehouse", "warehouse01" },
-                    { 7, "Trương Thủ Kho 2", true, "wh@123", "Warehouse", "warehouse02" },
-                    { 8, "Hồ Nhân Viên Nghỉ Việc", false, "lock@123", "Cashier", "staff_lock" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "GoodsReceipts",
-                columns: new[] { "GoodsReceiptId", "CreatedDate", "Note", "ReceiptCode", "SupplierId", "TotalAmount", "WarehouseUsername" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2026, 11, 25, 9, 0, 0, 0, DateTimeKind.Unspecified), "Nhập hàng Unilever đợt cuối tháng 11", "PN20261125-001", 1, 10650000m, "warehouse01" },
-                    { 2, new DateTime(2026, 11, 26, 10, 30, 0, 0, DateTimeKind.Unspecified), "Nhập bột giặt Lix", "PN20261126-001", 3, 5800000m, "warehouse01" },
-                    { 3, new DateTime(2026, 11, 27, 8, 45, 0, 0, DateTimeKind.Unspecified), "Nhập nước rửa chén Mỹ Hảo", "PN20261127-001", 4, 1900000m, "warehouse02" },
-                    { 4, new DateTime(2026, 11, 28, 13, 15, 0, 0, DateTimeKind.Unspecified), "Nhập bổ sung Comfort và Vim", "PN20261128-001", 1, 8440000m, "warehouse02" },
-                    { 5, new DateTime(2026, 11, 29, 9, 20, 0, 0, DateTimeKind.Unspecified), "Nhập dụng cụ vệ sinh và khử mùi", "PN20261129-001", 8, 4960000m, "warehouse01" },
-                    { 6, new DateTime(2026, 11, 30, 15, 0, 0, 0, DateTimeKind.Unspecified), "Nhập hàng Gift và túi rác", "PN20261130-001", 7, 4860000m, "warehouse02" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Orders",
-                columns: new[] { "OrderId", "CashierUsername", "CreatedDate", "CustomerId", "FinalAmount", "OrderCode", "PaymentMethod", "RewardPoints", "TotalItems" },
-                values: new object[,]
-                {
-                    { 1, "cashier01", new DateTime(2026, 12, 1, 8, 30, 0, 0, DateTimeKind.Unspecified), 1, 247000m, "HD20261201-001", "Tiền mặt", 24, 3 },
-                    { 2, "cashier01", new DateTime(2026, 12, 1, 9, 15, 0, 0, DateTimeKind.Unspecified), 2, 201000m, "HD20261201-002", "Chuyển khoản", 20, 2 },
-                    { 3, "cashier02", new DateTime(2026, 12, 1, 10, 5, 0, 0, DateTimeKind.Unspecified), 3, 60000m, "HD20261201-003", "Tiền mặt", 6, 4 },
-                    { 4, "cashier02", new DateTime(2026, 12, 2, 8, 45, 0, 0, DateTimeKind.Unspecified), 4, 281000m, "HD20261202-001", "Thẻ", 28, 2 },
-                    { 5, "cashier03", new DateTime(2026, 12, 2, 11, 20, 0, 0, DateTimeKind.Unspecified), 5, 230000m, "HD20261202-002", "Tiền mặt", 23, 2 },
-                    { 6, "cashier03", new DateTime(2026, 12, 3, 14, 10, 0, 0, DateTimeKind.Unspecified), 6, 193000m, "HD20261203-001", "Chuyển khoản", 19, 3 },
-                    { 7, "cashier01", new DateTime(2026, 12, 3, 16, 40, 0, 0, DateTimeKind.Unspecified), 7, 207000m, "HD20261203-002", "Tiền mặt", 20, 5 },
-                    { 8, "cashier02", new DateTime(2026, 12, 4, 9, 5, 0, 0, DateTimeKind.Unspecified), 8, 86000m, "HD20261204-001", "Tiền mặt", 8, 3 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Products",
-                columns: new[] { "ProductId", "Barcode", "CategoryId", "CostPrice", "MinStockQuantity", "Price", "ProductName", "StockQuantity", "SupplierId", "Unit" },
-                values: new object[,]
-                {
-                    { 1, "893600100001", 1, 165000m, 10, 189000m, "Nước giặt OMO Matic cửa trước 2.7kg", 60, 1, "Túi" },
-                    { 2, "893600100002", 1, 98000m, 10, 115000m, "Nước xả vải Comfort đậm đặc 1.8L", 80, 1, "Túi" },
-                    { 3, "893600100003", 1, 145000m, 10, 168000m, "Bột giặt Lix Extra 5.5kg", 45, 3, "Túi" },
-                    { 4, "893600100004", 2, 24000m, 20, 29000m, "Nước rửa chén Sunlight chanh 750g", 150, 1, "Chai" },
-                    { 5, "893600100005", 2, 19000m, 20, 24000m, "Nước rửa chén Mỹ Hảo trà xanh 750g", 120, 4, "Chai" },
-                    { 6, "893600100006", 3, 27000m, 15, 33000m, "Nước lau sàn Sunlight hương hoa 1L", 90, 1, "Chai" },
-                    { 7, "893600100007", 3, 22000m, 15, 28000m, "Nước lau sàn Gift hương bạc hà 1L", 70, 7, "Chai" },
-                    { 8, "893600100008", 4, 32000m, 15, 39000m, "Nước tẩy toilet Vim diệt khuẩn 880ml", 85, 1, "Chai" },
-                    { 9, "893600100009", 4, 24000m, 15, 30000m, "Nước tẩy rửa nhà tắm Gift 600ml", 65, 7, "Chai" },
-                    { 10, "893600100010", 5, 11000m, 30, 14000m, "Xà phòng tắm Lifebuoy 125g", 200, 1, "Cục" },
-                    { 11, "893600100011", 5, 125000m, 10, 145000m, "Dầu gội Clear bạc hà 630g", 55, 1, "Chai" },
-                    { 12, "893600100012", 6, 42000m, 10, 52000m, "Xịt khử mùi phòng Glade 280ml", 40, 8, "Chai" },
-                    { 13, "893600100013", 7, 185000m, 5, 229000m, "Cây lau nhà 360 độ kèm thùng vắt", 25, 8, "Bộ" },
-                    { 14, "893600100014", 8, 13000m, 20, 18000m, "Nước Javel tẩy trắng 1L", 110, 6, "Chai" },
-                    { 15, "893600100015", 10, 32000m, 15, 42000m, "Túi rác sinh học tự hủy cuộn 1kg", 95, 7, "Cuộn" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "GoodsReceiptDetails",
-                columns: new[] { "GoodsReceiptDetailId", "GoodsReceiptId", "ImportPrice", "LineTotal", "ProductId", "Quantity" },
-                values: new object[,]
-                {
-                    { 1, 1, 165000m, 8250000m, 1, 50 },
-                    { 2, 1, 24000m, 2400000m, 4, 100 },
-                    { 3, 2, 145000m, 5800000m, 3, 40 },
-                    { 4, 3, 19000m, 1900000m, 5, 100 },
-                    { 5, 4, 98000m, 5880000m, 2, 60 },
-                    { 6, 4, 32000m, 2560000m, 8, 80 },
-                    { 7, 5, 185000m, 3700000m, 13, 20 },
-                    { 8, 5, 42000m, 1260000m, 12, 30 },
-                    { 9, 6, 22000m, 1100000m, 7, 50 },
-                    { 10, 6, 24000m, 1200000m, 9, 50 },
-                    { 11, 6, 32000m, 2560000m, 15, 80 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "OrderDetails",
-                columns: new[] { "OrderDetailId", "LineTotal", "OrderId", "ProductId", "Quantity", "UnitPrice" },
-                values: new object[,]
-                {
-                    { 1, 189000m, 1, 1, 1, 189000m },
-                    { 2, 58000m, 1, 4, 2, 29000m },
-                    { 3, 168000m, 2, 3, 1, 168000m },
-                    { 4, 33000m, 2, 6, 1, 33000m },
-                    { 5, 42000m, 3, 10, 3, 14000m },
-                    { 6, 18000m, 3, 14, 1, 18000m },
-                    { 7, 229000m, 4, 13, 1, 229000m },
-                    { 8, 52000m, 4, 12, 1, 52000m },
-                    { 9, 230000m, 5, 2, 2, 115000m },
-                    { 10, 145000m, 6, 11, 1, 145000m },
-                    { 11, 48000m, 6, 5, 2, 24000m },
-                    { 12, 168000m, 7, 15, 4, 42000m },
-                    { 13, 39000m, 7, 8, 1, 39000m },
-                    { 14, 28000m, 8, 7, 1, 28000m },
-                    { 15, 58000m, 8, 4, 2, 29000m }
-                });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Categories_CategoryName",
-                table: "Categories",
-                column: "CategoryName",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Customers_PhoneNumber",
-                table: "Customers",
-                column: "PhoneNumber",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_GoodsReceiptDetails_GoodsReceiptId",
-                table: "GoodsReceiptDetails",
-                column: "GoodsReceiptId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_GoodsReceiptDetails_ProductId",
-                table: "GoodsReceiptDetails",
-                column: "ProductId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_GoodsReceipts_ReceiptCode",
-                table: "GoodsReceipts",
-                column: "ReceiptCode",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_GoodsReceipts_SupplierId",
-                table: "GoodsReceipts",
-                column: "SupplierId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrderDetails_OrderId",
-                table: "OrderDetails",
-                column: "OrderId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrderDetails_ProductId",
-                table: "OrderDetails",
-                column: "ProductId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Orders_CustomerId",
-                table: "Orders",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Orders_OrderCode",
-                table: "Orders",
-                column: "OrderCode",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Products_Barcode",
-                table: "Products",
-                column: "Barcode",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Products_CategoryId",
-                table: "Products",
-                column: "CategoryId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Products_SupplierId",
-                table: "Products",
-                column: "SupplierId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Suppliers_PhoneNumber",
-                table: "Suppliers",
-                column: "PhoneNumber",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_Username",
-                table: "Users",
-                column: "Username",
-                unique: true);
+            migrationBuilder.Sql(@"
+CREATE TABLE `Users` (`UserId` int NOT NULL AUTO_INCREMENT, `Username` varchar(100) NOT NULL, `PasswordHash` varchar(255) NOT NULL, `FullName` varchar(150) NOT NULL, `Role` varchar(50) NOT NULL, `IsActive` tinyint(1) NOT NULL, PRIMARY KEY (`UserId`), UNIQUE KEY `IX_Users_Username` (`Username`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `Categories` (`CategoryId` int NOT NULL AUTO_INCREMENT, `CategoryName` varchar(100) NOT NULL, `Description` varchar(255) NULL, PRIMARY KEY (`CategoryId`), UNIQUE KEY `IX_Categories_CategoryName` (`CategoryName`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `Suppliers` (`SupplierId` int NOT NULL AUTO_INCREMENT, `SupplierName` varchar(200) NOT NULL, `ContactName` varchar(100) NULL, `PhoneNumber` varchar(20) NOT NULL, `Address` varchar(250) NULL, PRIMARY KEY (`SupplierId`), UNIQUE KEY `IX_Suppliers_PhoneNumber` (`PhoneNumber`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `Customers` (`CustomerId` int NOT NULL AUTO_INCREMENT, `CustomerName` varchar(100) NOT NULL, `PhoneNumber` varchar(20) NOT NULL, `Address` varchar(250) NULL, `RewardPoints` int NOT NULL, `MembershipRank` varchar(50) NOT NULL, PRIMARY KEY (`CustomerId`), UNIQUE KEY `IX_Customers_PhoneNumber` (`PhoneNumber`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `Products` (`ProductId` int NOT NULL AUTO_INCREMENT, `Barcode` varchar(50) NOT NULL, `ProductName` varchar(200) NOT NULL, `Unit` varchar(50) NOT NULL, `CostPrice` decimal(18,2) NOT NULL, `Price` decimal(18,2) NOT NULL, `StockQuantity` int NOT NULL, `MinStockQuantity` int NOT NULL, `CategoryId` int NOT NULL, `SupplierId` int NOT NULL, PRIMARY KEY (`ProductId`), UNIQUE KEY `IX_Products_Barcode` (`Barcode`), KEY `IX_Products_CategoryId` (`CategoryId`), KEY `IX_Products_SupplierId` (`SupplierId`), CONSTRAINT `FK_Products_Categories_CategoryId` FOREIGN KEY (`CategoryId`) REFERENCES `Categories` (`CategoryId`) ON DELETE RESTRICT, CONSTRAINT `FK_Products_Suppliers_SupplierId` FOREIGN KEY (`SupplierId`) REFERENCES `Suppliers` (`SupplierId`) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `Orders` (`OrderId` int NOT NULL AUTO_INCREMENT, `OrderCode` varchar(50) NOT NULL, `CreatedDate` datetime(6) NOT NULL, `CustomerId` int NOT NULL, `CashierUsername` varchar(100) NOT NULL, `PaymentMethod` varchar(50) NOT NULL, `TotalItems` int NOT NULL, `FinalAmount` decimal(18,2) NOT NULL, `RewardPoints` int NOT NULL, PRIMARY KEY (`OrderId`), UNIQUE KEY `IX_Orders_OrderCode` (`OrderCode`), KEY `IX_Orders_CustomerId` (`CustomerId`), CONSTRAINT `FK_Orders_Customers_CustomerId` FOREIGN KEY (`CustomerId`) REFERENCES `Customers` (`CustomerId`) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `OrderDetails` (`OrderDetailId` int NOT NULL AUTO_INCREMENT, `OrderId` int NOT NULL, `ProductId` int NOT NULL, `Quantity` int NOT NULL, `UnitPrice` decimal(18,2) NOT NULL, `LineTotal` decimal(18,2) NOT NULL, PRIMARY KEY (`OrderDetailId`), KEY `IX_OrderDetails_OrderId` (`OrderId`), KEY `IX_OrderDetails_ProductId` (`ProductId`), CONSTRAINT `FK_OrderDetails_Orders_OrderId` FOREIGN KEY (`OrderId`) REFERENCES `Orders` (`OrderId`) ON DELETE RESTRICT, CONSTRAINT `FK_OrderDetails_Products_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `Products` (`ProductId`) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `GoodsReceipts` (`GoodsReceiptId` int NOT NULL AUTO_INCREMENT, `ReceiptCode` varchar(50) NOT NULL, `CreatedDate` datetime(6) NOT NULL, `SupplierId` int NOT NULL, `WarehouseUsername` varchar(100) NOT NULL, `TotalAmount` decimal(18,2) NOT NULL, `Note` varchar(255) NULL, PRIMARY KEY (`GoodsReceiptId`), UNIQUE KEY `IX_GoodsReceipts_ReceiptCode` (`ReceiptCode`), KEY `IX_GoodsReceipts_SupplierId` (`SupplierId`), CONSTRAINT `FK_GoodsReceipts_Suppliers_SupplierId` FOREIGN KEY (`SupplierId`) REFERENCES `Suppliers` (`SupplierId`) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `GoodsReceiptDetails` (`GoodsReceiptDetailId` int NOT NULL AUTO_INCREMENT, `GoodsReceiptId` int NOT NULL, `ProductId` int NOT NULL, `Quantity` int NOT NULL, `ImportPrice` decimal(18,2) NOT NULL, `LineTotal` decimal(18,2) NOT NULL, PRIMARY KEY (`GoodsReceiptDetailId`), KEY `IX_GoodsReceiptDetails_GoodsReceiptId` (`GoodsReceiptId`), KEY `IX_GoodsReceiptDetails_ProductId` (`ProductId`), CONSTRAINT `FK_GoodsReceiptDetails_GoodsReceipts_GoodsReceiptId` FOREIGN KEY (`GoodsReceiptId`) REFERENCES `GoodsReceipts` (`GoodsReceiptId`) ON DELETE RESTRICT, CONSTRAINT `FK_GoodsReceiptDetails_Products_ProductId` FOREIGN KEY (`ProductId`) REFERENCES `Products` (`ProductId`) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (1, 'admin', 'admin@123', 'Nguyễn Quản Trị', 'Admin', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (2, 'manager01', 'manager@123', 'Trần Cửa Hàng Trưởng', 'Admin', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (3, 'cashier01', 'cashier@123', 'Lê Thu Ngân 1', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (4, 'cashier02', 'cashier@123', 'Phạm Thu Ngân 2', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (5, 'cashier03', 'cashier@123', 'Hoàng Thu Ngân 3', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (6, 'warehouse01', 'wh@123', 'Đặng Thủ Kho 1', 'Warehouse', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (7, 'warehouse02', 'wh@123', 'Trương Thủ Kho 2', 'Warehouse', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (8, 'staff_lock', 'lock@123', 'Hồ Nhân Viên Nghỉ Việc', 'Cashier', 0);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (9, 'cashier04', 'cashier@123', 'Vũ Thu Ngân 4', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (10, 'cashier05', 'cashier@123', 'Đỗ Thu Ngân 5', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (11, 'cashier06', 'cashier@123', 'Ngô Thu Ngân 6', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (12, 'cashier07', 'cashier@123', 'Bùi Thu Ngân 7', 'Cashier', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (13, 'warehouse03', 'wh@123', 'Lý Kiểm Kê', 'Warehouse', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (14, 'warehouse04', 'wh@123', 'Trịnh Thủ Kho 4', 'Warehouse', 1);
+INSERT INTO `Users` (`UserId`, `Username`, `PasswordHash`, `FullName`, `Role`, `IsActive`) VALUES (15, 'manager02', 'manager@123', 'Phan Phó Quản Lý', 'Admin', 1);
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (1, 'Nước giặt & xả vải', 'Nước giặt, bột giặt, nước xả vải các loại');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (2, 'Nước rửa chén', 'Nước rửa chén bát, gel rửa chén, miếng rửa chén');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (3, 'Lau sàn & vệ sinh nhà cửa', 'Nước lau sàn, xịt vệ sinh bề mặt, khăn lau đa năng');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (4, 'Tẩy rửa nhà tắm & toilet', 'Nước tẩy toilet, tẩy cặn nhà tắm, thông tắc cống');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (5, 'Chăm sóc cá nhân', 'Xà phòng tắm, dầu gội, sữa tắm, kem đánh răng');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (6, 'Khử mùi & diệt khuẩn', 'Xịt khử mùi phòng, gel thơm, dung dịch diệt khuẩn');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (7, 'Dụng cụ vệ sinh', 'Cây lau nhà, chổi, bàn chải, găng tay cao su');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (8, 'Hóa chất tẩy công nghiệp', 'Nước Javel, bột tẩy trắng, hóa chất tẩy rửa đậm đặc');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (9, 'Giấy & khăn lau', 'Khăn giấy rút, giấy vệ sinh, khăn ướt');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (10, 'Túi rác & đóng gói', 'Túi rác sinh học, bao xốp, màng bọc thực phẩm');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (11, 'Tẩy rửa bếp & dầu mỡ', 'Tẩy dầu mỡ bếp ga, vệ sinh lò nướng, máy hút mùi');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (12, 'Chăm sóc vải & chống ẩm mốc', 'Túi chống ẩm, xịt thơm vải, bột tẩy trắng quần áo');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (13, 'Vệ sinh thú cưng', 'Cát vệ sinh mèo, sữa tắm chó mèo, xịt khử mùi chuồng');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (14, 'Hóa phẩm cho nhà hàng & quán ăn', 'Nước rửa chén can lớn, tẩy rửa công nghiệp số lượng lớn');
+INSERT INTO `Categories` (`CategoryId`, `CategoryName`, `Description`) VALUES (15, 'Vật tư đóng gói POS', 'Giấy in bill nhiệt, bao xốp quầy thu ngân, tem nhãn');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (1, 'Công ty TNHH Unilever Việt Nam', 'Anh Tuấn', '02838221234', 'KCN Tây Bắc Củ Chi, Xã Tân An Hội, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (2, 'Công ty TNHH Procter & Gamble Việt Nam', 'Chị Lan', '02839101234', 'KCN Đồng An, Phường Bình Hòa, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (3, 'Công ty CP Bột giặt Lix', 'Anh Hùng', '02839601234', 'Phường Bình Tân, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (4, 'Công ty TNHH Mỹ Hảo', 'Chị Mai', '02838761234', 'Phường Tân Thới Hiệp, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (5, 'Công ty TNHH Kao Việt Nam', 'Anh Nam', '02838251234', 'KCN Amata, Phường Long Bình, TP. Đồng Nai');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (6, 'Công ty TNHH Hóa chất Đại Việt', 'Anh Sơn', '02837561234', 'KCN Tân Tạo, Phường Tân Tạo, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (7, 'Nhà phân phối An Phát', 'Chị Hương', '0903111222', 'Phường Gò Vấp, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (8, 'Công ty TNHH Thương mại Minh Khang', 'Anh Khang', '0918333444', 'Phường Tân Bình, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (9, 'Công ty TNHH SC Johnson Việt Nam', 'Chị Thảo', '02839112233', 'KCN Sóng Thần, Phường Dĩ An, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (10, 'Công ty CP Hóa phẩm Tẩy rửa Miền Nam', 'Anh Dũng', '02838665544', 'Phường Chánh Hưng, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (11, 'Nhà phân phối Tân Tiến', 'Chị Hạnh', '0909777888', 'Phường Bình Thạnh, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (12, 'Công ty TNHH Thương mại Dịch vụ Hoàng Gia', 'Anh Gia', '0912555666', 'Phường Diên Hồng, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (13, 'Công ty TNHH Hóa chất Phương Nam', 'Anh Phương', '02837559988', 'KCN Lê Minh Xuân, Xã Bình Lợi, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (14, 'Nhà phân phối Đức Anh', 'Anh Đức', '0938111222', 'Phường Thủ Đức, TP.HCM');
+INSERT INTO `Suppliers` (`SupplierId`, `SupplierName`, `ContactName`, `PhoneNumber`, `Address`) VALUES (15, 'Công ty TNHH Sản xuất Thương mại Việt Clean', 'Chị Việt', '02839663322', 'Phường Bình Tân, TP.HCM');
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (1, '893600100001', 'Nước giặt OMO Matic cửa trước 2.7kg', 'Túi', 165000, 189000, 60, 10, 1, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (2, '893600100002', 'Nước xả vải Comfort đậm đặc 1.8L', 'Túi', 98000, 115000, 80, 10, 1, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (3, '893600100003', 'Bột giặt Lix Extra 5.5kg', 'Túi', 145000, 168000, 45, 10, 1, 3);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (4, '893600100004', 'Nước rửa chén Sunlight chanh 750g', 'Chai', 24000, 29000, 150, 20, 2, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (5, '893600100005', 'Nước rửa chén Mỹ Hảo trà xanh 750g', 'Chai', 19000, 24000, 120, 20, 2, 4);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (6, '893600100006', 'Nước lau sàn Sunlight hương hoa 1L', 'Chai', 27000, 33000, 90, 15, 3, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (7, '893600100007', 'Nước lau sàn Gift hương bạc hà 1L', 'Chai', 22000, 28000, 70, 15, 3, 7);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (8, '893600100008', 'Nước tẩy toilet Vim diệt khuẩn 880ml', 'Chai', 32000, 39000, 85, 15, 4, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (9, '893600100009', 'Nước tẩy rửa nhà tắm Gift 600ml', 'Chai', 24000, 30000, 65, 15, 4, 7);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (10, '893600100010', 'Xà phòng tắm Lifebuoy 125g', 'Cục', 11000, 14000, 200, 30, 5, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (11, '893600100011', 'Dầu gội Clear bạc hà 630g', 'Chai', 125000, 145000, 55, 10, 5, 1);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (12, '893600100012', 'Xịt khử mùi phòng Glade 280ml', 'Chai', 42000, 52000, 40, 10, 6, 8);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (13, '893600100013', 'Cây lau nhà 360 độ kèm thùng vắt', 'Bộ', 185000, 229000, 25, 5, 7, 8);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (14, '893600100014', 'Nước Javel tẩy trắng 1L', 'Chai', 13000, 18000, 110, 20, 8, 6);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (15, '893600100015', 'Túi rác sinh học tự hủy cuộn 1kg', 'Cuộn', 32000, 42000, 95, 15, 10, 7);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (16, '893600100016', 'Nước tẩy dầu mỡ bếp Gift 500ml', 'Chai', 26000, 33000, 75, 15, 11, 7);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (17, '893600100017', 'Túi chống ẩm mốc tủ quần áo hộp 3 túi', 'Hộp', 35000, 45000, 60, 10, 12, 11);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (18, '893600100018', 'Cát vệ sinh mèo Bentonite 5L', 'Túi', 55000, 69000, 40, 10, 13, 14);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (19, '893600100019', 'Nước rửa chén công nghiệp can 5L', 'Can', 95000, 118000, 30, 5, 14, 6);
+INSERT INTO `Products` (`ProductId`, `Barcode`, `ProductName`, `Unit`, `CostPrice`, `Price`, `StockQuantity`, `MinStockQuantity`, `CategoryId`, `SupplierId`) VALUES (20, '893600100020', 'Giấy in bill nhiệt K80 cuộn', 'Cuộn', 8000, 12000, 200, 30, 15, 12);
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (1, 'Trần Văn Hoàng', '0903123456', '123 Lê Lợi, Phường Bến Thành, TP.HCM', 120, 'Bạc');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (2, 'Nguyễn Thị Kim Loan', '0918234567', '45 Điện Biên Phủ, Phường Gia Định, TP.HCM', 350, 'Vàng');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (3, 'Lê Minh Trí', '0977345678', '88 Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, TP.HCM', 45, 'Chuẩn');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (4, 'Phạm Hồng Nhung', '0988456789', '102 Quang Trung, Phường Gò Vấp, TP.HCM', 520, 'Bạch Kim');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (5, 'Võ Thành Nam', '0909567890', '15 Phan Xích Long, Phường Cầu Kiệu, TP.HCM', 80, 'Chuẩn');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (6, 'Đỗ Thị Mỹ Duyên', '0933678901', '234 Hoàng Văn Thụ, Phường Tân Sơn Hòa, TP.HCM', 210, 'Bạc');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (7, 'Hoàng Quốc Bảo', '0944789012', '312 Ba Tháng Hai, Phường Hòa Hưng, TP.HCM', 15, 'Chuẩn');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (8, 'Bùi Lan Hương', '0966890123', '56 Nguyễn Thị Thập, Phường Tân Hưng, TP.HCM', 410, 'Vàng');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (9, 'Đặng Tuấn Kiệt', '0922901234', '79 Kinh Dương Vương, Phường An Lạc, TP.HCM', 95, 'Chuẩn');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (10, 'Ngô Thanh Vân', '0971012345', '18 Hoàng Diệu, Phường Xóm Chiếu, TP.HCM', 650, 'Bạch Kim');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (11, 'Trương Đình Trọng', '0982123456', '405 Lê Văn Khương, Phường Thới An, TP.HCM', 30, 'Chuẩn');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (12, 'Lý Mỹ Lệ', '0904234567', '123 Long Thuận, Phường Long Phước, TP.HCM', 180, 'Bạc');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (13, 'Vũ Đức Thịnh', '0915345678', '67 Lũy Bán Bích, Phường Phú Thạnh, TP.HCM', 290, 'Bạc');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (14, 'Phan Bích Thủy', '0936456789', '142 Phạm Thế Hiển, Phường Chánh Hưng, TP.HCM', 480, 'Vàng');
+INSERT INTO `Customers` (`CustomerId`, `CustomerName`, `PhoneNumber`, `Address`, `RewardPoints`, `MembershipRank`) VALUES (15, 'Dương Gia Huy', '0977567890', '89 An Dương Vương, Phường An Đông, TP.HCM', 0, 'Chuẩn');
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (1, 'HD20261201-001', '2026-12-01 08:30:00', 1, 'cashier01', 'Tiền mặt', 3, 247000, 24);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (2, 'HD20261201-002', '2026-12-01 09:15:00', 2, 'cashier01', 'Chuyển khoản', 2, 201000, 20);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (3, 'HD20261201-003', '2026-12-01 10:05:00', 3, 'cashier02', 'Tiền mặt', 4, 60000, 6);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (4, 'HD20261202-001', '2026-12-02 08:45:00', 4, 'cashier02', 'Thẻ', 2, 281000, 28);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (5, 'HD20261202-002', '2026-12-02 11:20:00', 5, 'cashier03', 'Tiền mặt', 2, 230000, 23);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (6, 'HD20261203-001', '2026-12-03 14:10:00', 6, 'cashier03', 'Chuyển khoản', 3, 193000, 19);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (7, 'HD20261203-002', '2026-12-03 16:40:00', 7, 'cashier01', 'Tiền mặt', 5, 207000, 20);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (8, 'HD20261204-001', '2026-12-04 09:05:00', 8, 'cashier02', 'Tiền mặt', 3, 86000, 8);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (9, 'HD20261204-002', '2026-12-04 13:30:00', 9, 'cashier04', 'Chuyển khoản', 3, 57000, 5);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (10, 'HD20261205-001', '2026-12-05 10:50:00', 10, 'cashier05', 'Thẻ', 2, 121000, 12);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (11, 'HD20261205-002', '2026-12-05 17:15:00', 11, 'cashier05', 'Tiền mặt', 2, 213000, 21);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (12, 'HD20261206-001', '2026-12-06 08:20:00', 12, 'cashier06', 'Tiền mặt', 4, 120000, 12);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (13, 'HD20261206-002', '2026-12-06 15:00:00', 13, 'cashier06', 'Chuyển khoản', 3, 154000, 15);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (14, 'HD20261207-001', '2026-12-07 12:10:00', 14, 'cashier07', 'Thẻ', 2, 304000, 30);
+INSERT INTO `Orders` (`OrderId`, `OrderCode`, `CreatedDate`, `CustomerId`, `CashierUsername`, `PaymentMethod`, `TotalItems`, `FinalAmount`, `RewardPoints`) VALUES (15, 'HD20261207-002', '2026-12-07 18:45:00', 15, 'cashier07', 'Tiền mặt', 3, 102000, 10);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (1, 1, 1, 1, 189000, 189000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (2, 1, 4, 2, 29000, 58000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (3, 2, 3, 1, 168000, 168000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (4, 2, 6, 1, 33000, 33000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (5, 3, 10, 3, 14000, 42000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (6, 3, 14, 1, 18000, 18000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (7, 4, 13, 1, 229000, 229000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (8, 4, 12, 1, 52000, 52000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (9, 5, 2, 2, 115000, 230000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (10, 6, 11, 1, 145000, 145000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (11, 6, 5, 2, 24000, 48000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (12, 7, 15, 4, 42000, 168000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (13, 7, 8, 1, 39000, 39000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (14, 8, 7, 1, 28000, 28000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (15, 8, 4, 2, 29000, 58000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (16, 9, 16, 1, 33000, 33000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (17, 9, 20, 2, 12000, 24000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (18, 10, 18, 1, 69000, 69000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (19, 10, 12, 1, 52000, 52000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (20, 11, 3, 1, 168000, 168000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (21, 11, 17, 1, 45000, 45000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (22, 12, 4, 3, 29000, 87000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (23, 12, 6, 1, 33000, 33000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (24, 13, 19, 1, 118000, 118000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (25, 13, 14, 2, 18000, 36000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (26, 14, 1, 1, 189000, 189000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (27, 14, 2, 1, 115000, 115000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (28, 15, 9, 2, 30000, 60000);
+INSERT INTO `OrderDetails` (`OrderDetailId`, `OrderId`, `ProductId`, `Quantity`, `UnitPrice`, `LineTotal`) VALUES (29, 15, 15, 1, 42000, 42000);
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (1, 'PN20261125-001', '2026-11-25 09:00:00', 1, 'warehouse01', 10650000, 'Nhập hàng Unilever đợt cuối tháng 11');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (2, 'PN20261126-001', '2026-11-26 10:30:00', 3, 'warehouse01', 5800000, 'Nhập bột giặt Lix');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (3, 'PN20261127-001', '2026-11-27 08:45:00', 4, 'warehouse02', 1900000, 'Nhập nước rửa chén Mỹ Hảo');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (4, 'PN20261128-001', '2026-11-28 13:15:00', 1, 'warehouse02', 8440000, 'Nhập bổ sung Comfort và Vim');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (5, 'PN20261129-001', '2026-11-29 09:20:00', 8, 'warehouse01', 4960000, 'Nhập dụng cụ vệ sinh và khử mùi');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (6, 'PN20261130-001', '2026-11-30 15:00:00', 7, 'warehouse02', 4860000, 'Nhập hàng Gift và túi rác');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (7, 'PN20261201-001', '2026-12-01 09:00:00', 1, 'warehouse03', 1740000, 'Nhập lau sàn và xà phòng Unilever');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (8, 'PN20261202-001', '2026-12-02 10:00:00', 7, 'warehouse04', 1300000, 'Nhập tẩy dầu mỡ bếp Gift');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (9, 'PN20261203-001', '2026-12-03 08:30:00', 11, 'warehouse03', 1400000, 'Nhập túi chống ẩm mốc');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (10, 'PN20261204-001', '2026-12-04 13:00:00', 14, 'warehouse04', 1650000, 'Nhập cát vệ sinh mèo');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (11, 'PN20261205-001', '2026-12-05 09:15:00', 6, 'warehouse01', 2680000, 'Nhập rửa chén can và Javel');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (12, 'PN20261206-001', '2026-12-06 10:45:00', 12, 'warehouse02', 1200000, 'Nhập giấy in bill K80');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (13, 'PN20261207-001', '2026-12-07 08:00:00', 1, 'warehouse03', 3750000, 'Nhập dầu gội Clear');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (14, 'PN20261208-001', '2026-12-08 14:00:00', 3, 'warehouse04', 4350000, 'Nhập bột giặt Lix đợt 2');
+INSERT INTO `GoodsReceipts` (`GoodsReceiptId`, `ReceiptCode`, `CreatedDate`, `SupplierId`, `WarehouseUsername`, `TotalAmount`, `Note`) VALUES (15, 'PN20261209-001', '2026-12-09 09:30:00', 4, 'warehouse01', 1520000, 'Nhập rửa chén Mỹ Hảo đợt 2');
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (1, 1, 1, 50, 165000, 8250000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (2, 1, 4, 100, 24000, 2400000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (3, 2, 3, 40, 145000, 5800000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (4, 3, 5, 100, 19000, 1900000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (5, 4, 2, 60, 98000, 5880000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (6, 4, 8, 80, 32000, 2560000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (7, 5, 13, 20, 185000, 3700000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (8, 5, 12, 30, 42000, 1260000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (9, 6, 7, 50, 22000, 1100000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (10, 6, 9, 50, 24000, 1200000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (11, 6, 15, 80, 32000, 2560000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (12, 7, 6, 40, 27000, 1080000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (13, 7, 10, 60, 11000, 660000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (14, 8, 16, 50, 26000, 1300000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (15, 9, 17, 40, 35000, 1400000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (16, 10, 18, 30, 55000, 1650000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (17, 11, 19, 20, 95000, 1900000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (18, 11, 14, 60, 13000, 780000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (19, 12, 20, 150, 8000, 1200000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (20, 13, 11, 30, 125000, 3750000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (21, 14, 3, 30, 145000, 4350000);
+INSERT INTO `GoodsReceiptDetails` (`GoodsReceiptDetailId`, `GoodsReceiptId`, `ProductId`, `Quantity`, `ImportPrice`, `LineTotal`) VALUES (22, 15, 5, 80, 19000, 1520000);
+");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "GoodsReceiptDetails");
-
-            migrationBuilder.DropTable(
-                name: "OrderDetails");
-
-            migrationBuilder.DropTable(
-                name: "Users");
-
-            migrationBuilder.DropTable(
-                name: "GoodsReceipts");
-
-            migrationBuilder.DropTable(
-                name: "Orders");
-
-            migrationBuilder.DropTable(
-                name: "Products");
-
-            migrationBuilder.DropTable(
-                name: "Customers");
-
-            migrationBuilder.DropTable(
-                name: "Categories");
-
-            migrationBuilder.DropTable(
-                name: "Suppliers");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `GoodsReceiptDetails`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `GoodsReceipts`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `OrderDetails`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Orders`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Customers`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Products`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Suppliers`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Categories`;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS `Users`;");
         }
     }
 }
