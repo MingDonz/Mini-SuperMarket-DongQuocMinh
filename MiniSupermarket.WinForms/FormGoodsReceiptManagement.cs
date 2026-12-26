@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net.Http.Json;
 
 namespace CleanHouse.WinForms
@@ -14,7 +15,7 @@ namespace CleanHouse.WinForms
         private readonly NumericUpDown nudImportPrice = new();
         private readonly TextBox txtNote = new();
         private readonly Label lblTotal = new();
-        private readonly List<ReceiptItemRow> _items = new();
+        private readonly BindingList<ReceiptItemRow> _items = new();
 
         public FormGoodsReceiptManagement()
         {
@@ -195,7 +196,8 @@ namespace CleanHouse.WinForms
         {
             var receipts = await ApiClientService.Client
                 .GetFromJsonAsync<List<GoodsReceiptListItemDto>>("goods-receipts");
-            dgvReceipts.DataSource = receipts;
+            dgvReceipts.DataSource =
+                new BindingSource { DataSource = receipts };
         }
 
         private void AddItem()
@@ -224,8 +226,9 @@ namespace CleanHouse.WinForms
 
         private void RefreshItems()
         {
-            dgvItems.DataSource = null;
-            dgvItems.DataSource = _items;
+            if (dgvItems.DataSource == null)
+                dgvItems.DataSource = _items;
+            _items.ResetBindings();
             lblTotal.Text = $"Tổng tiền nhập: {_items.Sum(i => i.LineTotal):N0} đ";
         }
 

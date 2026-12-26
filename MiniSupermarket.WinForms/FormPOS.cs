@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net.Http;
 using System.Net.Http.Json;
 
@@ -8,7 +9,7 @@ namespace CleanHouse.WinForms
     // thanh toán POST /api/checkout trong SqlTransaction (Tiết 5).
     public class FormPOS : Form
     {
-        private readonly List<CartItemDto> _cart = new();
+        private readonly BindingList<CartItemDto> _cart = new();
 
         private readonly TextBox txtBarcode = new();
         private readonly DataGridView dgvProducts = new();
@@ -321,7 +322,8 @@ namespace CleanHouse.WinForms
             {
                 var products = await ApiClientService.Client
                     .GetFromJsonAsync<List<ProductDto>>("products");
-                dgvProducts.DataSource = products;
+                dgvProducts.DataSource =
+                    new BindingSource { DataSource = products };
             }
             catch (Exception ex)
             {
@@ -447,8 +449,9 @@ namespace CleanHouse.WinForms
 
         private void UpdateCartDisplay()
         {
-            dgvCart.DataSource = null;
-            dgvCart.DataSource = _cart;
+            if (dgvCart.DataSource == null)
+                dgvCart.DataSource = _cart;
+            _cart.ResetBindings();
             lblTotalAmount.Text = $"{_cart.Sum(x => x.TotalPrice):N0} đ";
             CalculateChange();
         }

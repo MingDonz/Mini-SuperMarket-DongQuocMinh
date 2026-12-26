@@ -84,6 +84,7 @@ namespace CleanHouse.WinForms
             };
             grid.RowTemplate.Height = 30;
             grid.EnableHeadersVisualStyles = false;
+            grid.DataError += (_, e) => e.ThrowException = false;
         }
 
         public static void StyleInput(Control input)
