@@ -79,7 +79,7 @@ namespace CleanHouse.WinForms
             });
             dgvProducts.Location = new Point(16, 100);
             dgvProducts.Size = new Size(650, 176);
-            dgvProducts.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            dgvProducts.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             dgvProducts.AllowUserToAddRows = false;
             dgvProducts.ReadOnly = true;
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -101,7 +101,7 @@ namespace CleanHouse.WinForms
             dgvCart.Location = new Point(16, 308);
             dgvCart.Size = new Size(650, 268);
             dgvCart.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
-                             AnchorStyles.Left | AnchorStyles.Right;
+                             AnchorStyles.Left;
             dgvCart.AllowUserToAddRows = false;
             dgvCart.ReadOnly = true;
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -213,6 +213,18 @@ namespace CleanHouse.WinForms
             };
             cartMenu.Items.Add(clearItem);
             dgvCart.ContextMenuStrip = cartMenu;
+
+            // Cột thanh toán neo theo mép phải để khi phóng to cửa sổ
+            // không bị lưới giỏ hàng kéo giãn đè lên.
+            foreach (Control control in Controls)
+            {
+                if (control.Left >= 682)
+                {
+                    control.Anchor = control.Top >= 492
+                        ? AnchorStyles.Bottom | AnchorStyles.Right
+                        : AnchorStyles.Top | AnchorStyles.Right;
+                }
+            }
 
             cartPanel.SendToBack();
             payPanel.SendToBack();
