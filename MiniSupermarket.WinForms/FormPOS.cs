@@ -26,6 +26,8 @@ namespace CleanHouse.WinForms
         private readonly Button btnCheckout = new();
         private readonly Button btnClearCart = new();
         private readonly Button btnFindCustomer = new();
+        private Panel? _cartPanel;
+        private Panel? _payPanel;
 
         public FormPOS()
         {
@@ -46,11 +48,10 @@ namespace CleanHouse.WinForms
 
             // Bố cục 7:3 theo docs POSView: GIỎ HÀNG trái, THANH TOÁN phải.
             var cartPanel = UiTheme.Card(8, 8, 666, 600);
-            cartPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
-                               AnchorStyles.Left | AnchorStyles.Right;
+            _cartPanel = cartPanel;
             Controls.Add(cartPanel);
             var payPanel = UiTheme.Card(682, 8, 344, 600);
-            payPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            _payPanel = payPanel;
             Controls.Add(payPanel);
             Controls.Add(UiTheme.SectionTitle("GIỎ HÀNG", 16, 14));
             Controls.Add(UiTheme.SectionTitle("THANH TOÁN", 690, 14));
@@ -214,20 +215,72 @@ namespace CleanHouse.WinForms
             cartMenu.Items.Add(clearItem);
             dgvCart.ContextMenuStrip = cartMenu;
 
-            // Cột thanh toán neo theo mép phải để khi phóng to cửa sổ
-            // không bị lưới giỏ hàng kéo giãn đè lên.
-            foreach (Control control in Controls)
-            {
-                if (control.Left >= 682)
-                {
-                    control.Anchor = control.Top >= 492
-                        ? AnchorStyles.Bottom | AnchorStyles.Right
-                        : AnchorStyles.Top | AnchorStyles.Right;
-                }
-            }
-
             cartPanel.SendToBack();
             payPanel.SendToBack();
+
+            Resize += (_, _) => LayoutPos();
+            LayoutPos();
+        }
+
+        // Bố cục co giãn 7:3 theo kích thước cửa sổ: phóng full màn
+        // hình lưới và cột thanh toán vẫn cân đối, không để khoảng trống.
+        private void LayoutPos()
+        {
+            if (_cartPanel == null || _payPanel == null || ClientSize.Width < 700)
+                return;
+
+            int margin = 8;
+            int gap = 8;
+            int contentWidth = ClientSize.Width - margin * 2 - gap;
+            int cartWidth = (int)(contentWidth * 0.68);
+            int payWidth = contentWidth - cartWidth;
+            int height = ClientSize.Height - margin * 2;
+            int payX = margin + cartWidth + gap;
+
+            _cartPanel.SetBounds(margin, margin, cartWidth, height);
+            _payPanel.SetBounds(payX, margin, payWidth, height);
+
+            int innerX = margin + 8;
+            int innerWidth = cartWidth - 16;
+            txtBarcode.Width = Math.Max(240, innerWidth - 190);
+            dgvProducts.SetBounds(innerX, 100, innerWidth,
+                Math.Max(140, (height - 320) / 2));
+            int cartTop = dgvProducts.Bottom + 32;
+            dgvCart.SetBounds(innerX, cartTop, innerWidth,
+                Math.Max(120, margin + height - cartTop - 12));
+
+            foreach (Control control in Controls)
+            {
+                if (control is Label label && label.Text == "Giỏ hàng:")
+                    label.Location = new Point(innerX, dgvProducts.Bottom + 8);
+                if (control is Label title && title.Text == "THANH TOÁN")
+                    title.Location = new Point(payX + 8, 14);
+            }
+
+            int px = payX + 8;
+            int pInner = payWidth - 16;
+            foreach (Control control in Controls)
+            {
+                if (control == _payPanel)
+                    continue;
+                if (control.Tag is not int)
+                {
+                    if (control.Left < 682)
+                        continue;
+                    control.Tag = control.Left - 690;
+                }
+                control.Left = px + (int)control.Tag;
+            }
+            txtCustomerPhone.Width = pInner - 108;
+            btnFindCustomer.Left = px + pInner - 100;
+            txtCashReceived.Width = pInner;
+            int payBtnWidth = (pInner - 16) / 3;
+            btnPayCash.SetBounds(px, 200, payBtnWidth, 52);
+            btnPayTransfer.SetBounds(px + payBtnWidth + 8, 200, payBtnWidth, 52);
+            btnPayCard.SetBounds(px + (payBtnWidth + 8) * 2, 200,
+                pInner - (payBtnWidth + 8) * 2, 52);
+            btnCheckout.SetBounds(px, margin + height - 116, pInner, 56);
+            btnClearCart.SetBounds(px, margin + height - 52, pInner, 44);
         }
 
         private void ConfigurePayButton(Button button, string text, int x, int index)
