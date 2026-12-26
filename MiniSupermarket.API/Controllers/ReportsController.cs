@@ -2,12 +2,13 @@ using System.Data;
 using CleanHouse.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace CleanHouse.API.Controllers
 {
-    // Buổi 5 - Tiết 3: báo cáo doanh thu bằng Stored Procedure MySQL
-    // + MySqlDataReader. Chỉ Admin xem dữ liệu tài chính.
+    // Buổi 5 - Tiết 3: báo cáo doanh thu bằng Stored Procedure + SqlDataReader.
+    // Chỉ Admin xem dữ liệu tài chính (phân quyền hai lớp Buổi 4:
+    // ẩn nút ở WinForms và chặn ở API).
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin")]
@@ -21,9 +22,10 @@ namespace CleanHouse.API.Controllers
         }
 
         private string ConnectionString =>
-            _configuration.GetConnectionString("MySqlConnection")
-            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:MySqlConnection.");
+            _configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection.");
 
+        // GET /api/reports/revenue-by-cashier
         [HttpGet("revenue-by-cashier")]
         public IActionResult GetRevenueByCashier()
         {
@@ -39,13 +41,13 @@ namespace CleanHouse.API.Controllers
                     data
                 });
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return ProcedureError(ex);
             }
         }
 
-        // Bài tập 3.1: doanh thu theo khoảng ngày.
+        // Bài tập 3.1: GET /api/reports/revenue-by-date-range?fromDate=2026-12-01&toDate=2026-12-04
         [HttpGet("revenue-by-date-range")]
         public IActionResult GetRevenueByDateRange(
             [FromQuery] DateTime fromDate, [FromQuery] DateTime toDate)
@@ -57,9 +59,9 @@ namespace CleanHouse.API.Controllers
             {
                 var data = ExecuteRevenueProcedure("sp_GetRevenueByDateRange", command =>
                 {
-                    command.Parameters.AddWithValue("p_FromDate", fromDate.Date);
-                    // +1 ngày để lấy trọn ngày cuối (thủ tục dùng CreatedDate < p_ToDate).
-                    command.Parameters.AddWithValue("p_ToDate", toDate.Date.AddDays(1));
+                    command.Parameters.Add("@FromDate", SqlDbType.DateTime).Value = fromDate.Date;
+                    // +1 ngày để lấy trọn ngày cuối (thủ tục dùng CreatedDate < @ToDate).
+                    command.Parameters.Add("@ToDate", SqlDbType.DateTime).Value = toDate.Date.AddDays(1);
                 });
                 return Ok(new
                 {
@@ -71,22 +73,22 @@ namespace CleanHouse.API.Controllers
                     data
                 });
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return ProcedureError(ex);
             }
         }
 
-        // Bài tập 3.2: Top 5 sản phẩm bán chạy.
+        // Bài tập 3.2: GET /api/reports/top5-selling-products
         [HttpGet("top5-selling-products")]
         public IActionResult GetTop5SellingProducts()
         {
             var result = new List<TopSellingProductDto>();
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
-                using var command = new MySqlCommand("sp_GetTop5SellingProducts", connection);
-                // Điểm khóa học: thiếu dòng này MySQL hiểu nhầm tên thủ tục là SQL thường.
+                using var connection = new SqlConnection(ConnectionString);
+                using var command = new SqlCommand("sp_GetTop5SellingProducts", connection);
+                // Điểm khóa học: thiếu dòng này SQL Server hiểu nhầm tên thủ tục là SQL thường.
                 command.CommandType = CommandType.StoredProcedure;
 
                 connection.Open();
@@ -104,7 +106,7 @@ namespace CleanHouse.API.Controllers
                     });
                 }
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return ProcedureError(ex);
             }
@@ -112,7 +114,8 @@ namespace CleanHouse.API.Controllers
             return Ok(new { success = true, data = result });
         }
 
-        // Buổi 4 mở rộng: KPI cho FormQuickReport bằng ADO.NET.
+        // Buổi 4 mở rộng: GET /api/reports/quick?date=2026-12-04
+        // KPI cho FormQuickReport, đọc bằng ADO.NET SqlDataReader/ExecuteScalar.
         [HttpGet("quick")]
         public IActionResult GetQuickReport([FromQuery] DateTime? date)
         {
@@ -124,15 +127,15 @@ namespace CleanHouse.API.Controllers
 
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
+                using var connection = new SqlConnection(ConnectionString);
                 connection.Open();
 
                 const string summarySql = @"
                     SELECT COUNT(OrderId) AS TotalOrders,
-                           COALESCE(SUM(FinalAmount), 0) AS TotalRevenue
+                           ISNULL(SUM(FinalAmount), 0) AS TotalRevenue
                     FROM Orders
                     WHERE CreatedDate >= @FromDate AND CreatedDate < @ToDate";
-                using (var command = new MySqlCommand(summarySql, connection))
+                using (var command = new SqlCommand(summarySql, connection))
                 {
                     AddDateRange(command, reportDate);
                     using var reader = command.ExecuteReader();
@@ -144,15 +147,14 @@ namespace CleanHouse.API.Controllers
                 }
 
                 const string bestSellerSql = @"
-                    SELECT p.ProductName, SUM(d.Quantity) AS TotalQuantity
+                    SELECT TOP 1 p.ProductName, SUM(d.Quantity) AS TotalQuantity
                     FROM OrderDetails d
                     INNER JOIN Orders o ON o.OrderId = d.OrderId
                     INNER JOIN Products p ON p.ProductId = d.ProductId
                     WHERE o.CreatedDate >= @FromDate AND o.CreatedDate < @ToDate
                     GROUP BY p.ProductName
-                    ORDER BY TotalQuantity DESC
-                    LIMIT 1";
-                using (var command = new MySqlCommand(bestSellerSql, connection))
+                    ORDER BY TotalQuantity DESC";
+                using (var command = new SqlCommand(bestSellerSql, connection))
                 {
                     AddDateRange(command, reportDate);
                     using var reader = command.ExecuteReader();
@@ -163,7 +165,7 @@ namespace CleanHouse.API.Controllers
                     }
                 }
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new
                 {
@@ -176,11 +178,11 @@ namespace CleanHouse.API.Controllers
         }
 
         private List<CashierRevenueDto> ExecuteRevenueProcedure(
-            string procedureName, Action<MySqlCommand>? addParameters)
+            string procedureName, Action<SqlCommand>? addParameters)
         {
             var result = new List<CashierRevenueDto>();
-            using var connection = new MySqlConnection(ConnectionString);
-            using var command = new MySqlCommand(procedureName, connection);
+            using var connection = new SqlConnection(ConnectionString);
+            using var command = new SqlCommand(procedureName, connection);
             command.CommandType = CommandType.StoredProcedure;
             addParameters?.Invoke(command);
 
@@ -201,19 +203,19 @@ namespace CleanHouse.API.Controllers
             return result;
         }
 
-        private static void AddDateRange(MySqlCommand command, DateTime reportDate)
+        private static void AddDateRange(SqlCommand command, DateTime reportDate)
         {
-            command.Parameters.AddWithValue("@FromDate", reportDate);
-            command.Parameters.AddWithValue("@ToDate", reportDate.AddDays(1));
+            command.Parameters.Add("@FromDate", SqlDbType.DateTime).Value = reportDate;
+            command.Parameters.Add("@ToDate", SqlDbType.DateTime).Value = reportDate.AddDays(1);
         }
 
-        private IActionResult ProcedureError(MySqlException ex) =>
+        private IActionResult ProcedureError(SqlException ex) =>
             StatusCode(500, new
             {
                 success = false,
-                message = "Lỗi thực thi Stored Procedure trên MySQL: " + ex.Message +
-                          " Kiểm tra đã chạy Update-Database và khởi động lại API để tạo thủ tục, " +
-                          "hoặc chạy Database/StoredProceduresMySql.sql trên CleanHouseDb."
+                message = "Lỗi thực thi Stored Procedure trên SQL Server: " + ex.Message +
+                          " Kiểm tra đã chạy Update-Database và Database/StoredProcedures.sql " +
+                          "trên đúng database CleanHouseDb chưa."
             });
     }
 }

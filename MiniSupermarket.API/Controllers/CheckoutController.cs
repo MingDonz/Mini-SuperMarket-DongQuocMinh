@@ -1,13 +1,20 @@
+using System.Data;
+using System.Security.Claims;
 using CleanHouse.API.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MySqlConnector;
-using System.Security.Claims;
+using Microsoft.Data.SqlClient;
 
 namespace CleanHouse.API.Controllers
 {
-    // Buổi 5 - Tiết 4+5: thanh toán POS bọc trong MySqlTransaction (ACID).
-    // Tạo hóa đơn, trừ tồn kho, cộng điểm thưởng cùng Commit hoặc cùng Rollback.
+    // Buổi 5 - Tiết 4/5: thanh toán POS đa bảng bọc trong SqlTransaction (ACID).
+    // 1) INSERT Orders  2) INSERT OrderDetails  3) UPDATE trừ tồn kho
+    // 4) UPDATE cộng điểm khách. Lỗi bất kỳ -> Rollback sạch, không dữ liệu rác.
+    // Khác bản mẫu siêu thị ở 3 điểm theo schema Clean House:
+    // - Orders có thêm PaymentMethod.
+    // - Giá lấy từ bảng Products, không tin UnitPrice client gửi.
+    // - Khách vãng lai dùng bản ghi "Khách vãng lai" (SĐT 0000000000) tự tạo
+    //   trong cùng transaction vì Orders.CustomerId là khóa ngoại bắt buộc.
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "Admin,Cashier")]
@@ -21,12 +28,13 @@ namespace CleanHouse.API.Controllers
         }
 
         private string ConnectionString =>
-            _configuration.GetConnectionString("MySqlConnection")
-            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:MySqlConnection.");
+            _configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection.");
 
+        // POST /api/checkout (alias tương thích mẫu Buổi 4: POST /api/orders/checkout)
         [HttpPost]
         [HttpPost("/api/orders/checkout")]
-        public IActionResult Checkout([FromBody] CheckoutRequestDto request)
+        public IActionResult ProcessCheckout([FromBody] CheckoutRequestDto request)
         {
             if (request.Items == null || request.Items.Count == 0)
                 return BadRequest(new { message = "Giỏ hàng rỗng, không thể tiến hành thanh toán!" });
@@ -40,143 +48,136 @@ namespace CleanHouse.API.Controllers
             var paymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod)
                 ? "Tiền mặt" : request.PaymentMethod.Trim();
 
+            // Gộp các dòng trùng sản phẩm để kiểm tra tồn kho một lần.
             var items = request.Items
                 .GroupBy(i => i.ProductId)
                 .Select(g => new CartItemCheckoutDto
                 {
                     ProductId = g.Key,
-                    Quantity = g.Sum(i => i.Quantity)
+                    Quantity = g.Sum(x => x.Quantity),
+                    UnitPrice = g.First().UnitPrice
                 })
                 .ToList();
 
-            using var connection = new MySqlConnection(ConnectionString);
+            using var connection = new SqlConnection(ConnectionString);
             connection.Open();
             using var transaction = connection.BeginTransaction();
+
             try
             {
-                int customerId;
-                bool isGuest = false;
-                if (request.CustomerId.HasValue)
-                {
-                    customerId = request.CustomerId.Value;
-                    if (!CustomerExists(connection, transaction, customerId))
-                        throw new InvalidOperationException("Khách hàng không tồn tại.");
-                }
-                else if (!string.IsNullOrWhiteSpace(request.CustomerPhone))
-                {
-                    var found = FindCustomerByPhone(
-                        connection, transaction, request.CustomerPhone.Trim());
-                    if (found == null)
-                        throw new InvalidOperationException(
-                            "Không tìm thấy khách hàng với số điện thoại này.");
-                    customerId = found.Value;
-                }
-                else
-                {
-                    isGuest = true;
-                    var guest = FindCustomerByPhone(connection, transaction, "0000000000");
-                    if (guest.HasValue)
-                    {
-                        customerId = guest.Value;
-                    }
-                    else
-                    {
-                        using var insertGuest = new MySqlCommand(@"
-                            INSERT INTO Customers
-                                (CustomerName, PhoneNumber, Address, RewardPoints, MembershipRank)
-                            VALUES ('Khách vãng lai', '0000000000', 'Tại quầy', 0, 'Chuẩn');
-                            SELECT LAST_INSERT_ID();", connection, transaction);
-                        customerId = Convert.ToInt32(insertGuest.ExecuteScalar());
-                    }
-                }
+                var (customerId, isGuest) = ResolveCustomer(
+                    connection, transaction, request);
 
-                decimal finalAmount = 0;
-                int totalItems = 0;
-                var lines = new List<(int ProductId, int Quantity, decimal Price)>();
+                // Đọc giá + tồn kho thật và khóa dòng sản phẩm trong transaction.
+                var lines = new List<(int ProductId, string ProductName, int Quantity, decimal UnitPrice)>();
                 foreach (var item in items)
                 {
-                    using var select = new MySqlCommand(
-                        "SELECT ProductName, Price, StockQuantity FROM Products " +
-                        "WHERE ProductId = @Id FOR UPDATE", connection, transaction);
-                    select.Parameters.AddWithValue("@Id", item.ProductId);
-                    using var reader = select.ExecuteReader();
-                    if (!reader.Read())
-                        throw new InvalidOperationException(
-                            $"Sản phẩm {item.ProductId} không tồn tại.");
-                    var productName = reader["ProductName"].ToString();
-                    var price = Convert.ToDecimal(reader["Price"]);
-                    var stock = Convert.ToInt32(reader["StockQuantity"]);
-                    reader.Close();
+                    const string checkSql = @"
+                        SELECT ProductName, Price, StockQuantity
+                        FROM Products WITH (UPDLOCK, HOLDLOCK)
+                        WHERE ProductId = @ProductId";
+                    using var cmdCheck = new SqlCommand(checkSql, connection, transaction);
+                    cmdCheck.Parameters.Add("@ProductId", SqlDbType.Int).Value = item.ProductId;
 
-                    if (stock < item.Quantity)
-                        throw new InvalidOperationException(
-                            $"Sản phẩm {productName} chỉ còn {stock} trong kho.");
+                    string productName;
+                    decimal unitPrice;
+                    int currentStock;
+                    using (var reader = cmdCheck.ExecuteReader())
+                    {
+                        if (!reader.Read())
+                            throw new InvalidOperationException(
+                                $"Không tìm thấy sản phẩm có ID: {item.ProductId}");
+                        productName = reader["ProductName"].ToString() ?? string.Empty;
+                        unitPrice = Convert.ToDecimal(reader["Price"]);
+                        currentStock = Convert.ToInt32(reader["StockQuantity"]);
+                    }
 
-                    lines.Add((item.ProductId, item.Quantity, price));
-                    finalAmount += price * item.Quantity;
-                    totalItems += item.Quantity;
+                    if (currentStock < item.Quantity)
+                    {
+                        throw new InvalidOperationException(
+                            $"Sản phẩm '{productName}' (ID: {item.ProductId}) không đủ tồn kho! " +
+                            $"(Tồn kho thực tế: {currentStock}, Số lượng yêu cầu mua: {item.Quantity})");
+                    }
+
+                    lines.Add((item.ProductId, productName, item.Quantity, unitPrice));
                 }
 
-                int rewardPoints = isGuest ? 0 : (int)(finalAmount / 10000);
-                var now = DateTime.Now;
-                var orderCode = $"HD{now:yyyyMMdd-HHmmss}";
+                var finalAmount = lines.Sum(l => l.Quantity * l.UnitPrice);
+                var totalItems = lines.Sum(l => l.Quantity);
+                // Cứ 10.000đ được 1 điểm; khách vãng lai không tích điểm.
+                var rewardPoints = isGuest ? 0 : (int)(finalAmount / 10000);
+                var orderCode =
+                    $"HD-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
-                int orderId;
-                using (var insertOrder = new MySqlCommand(@"
+                // Bước 1: tạo hóa đơn, OUTPUT INSERTED lấy OrderId tự tăng.
+                const string insertOrderSql = @"
                     INSERT INTO Orders
                         (OrderCode, CreatedDate, CustomerId, CashierUsername,
                          PaymentMethod, TotalItems, FinalAmount, RewardPoints)
-                    VALUES (@Code, @Created, @CustomerId, @Cashier,
-                            @Payment, @TotalItems, @FinalAmount, @Points);
-                    SELECT LAST_INSERT_ID();", connection, transaction))
+                    OUTPUT INSERTED.OrderId
+                    VALUES
+                        (@OrderCode, GETDATE(), @CustomerId, @CashierUsername,
+                         @PaymentMethod, @TotalItems, @FinalAmount, @RewardPoints)";
+                int orderId;
+                using (var cmdOrder = new SqlCommand(insertOrderSql, connection, transaction))
                 {
-                    insertOrder.Parameters.AddWithValue("@Code", orderCode);
-                    insertOrder.Parameters.AddWithValue("@Created", now);
-                    insertOrder.Parameters.AddWithValue("@CustomerId", customerId);
-                    insertOrder.Parameters.AddWithValue("@Cashier", cashierUsername);
-                    insertOrder.Parameters.AddWithValue("@Payment", paymentMethod);
-                    insertOrder.Parameters.AddWithValue("@TotalItems", totalItems);
-                    insertOrder.Parameters.AddWithValue("@FinalAmount", finalAmount);
-                    insertOrder.Parameters.AddWithValue("@Points", rewardPoints);
-                    orderId = Convert.ToInt32(insertOrder.ExecuteScalar());
+                    cmdOrder.Parameters.Add("@OrderCode", SqlDbType.NVarChar, 50).Value = orderCode;
+                    cmdOrder.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
+                    cmdOrder.Parameters.Add("@CashierUsername", SqlDbType.NVarChar, 50).Value = cashierUsername;
+                    cmdOrder.Parameters.Add("@PaymentMethod", SqlDbType.NVarChar, 50).Value = paymentMethod;
+                    cmdOrder.Parameters.Add("@TotalItems", SqlDbType.Int).Value = totalItems;
+                    cmdOrder.Parameters.Add("@FinalAmount", SqlDbType.Decimal).Value = finalAmount;
+                    cmdOrder.Parameters.Add("@RewardPoints", SqlDbType.Int).Value = rewardPoints;
+                    orderId = Convert.ToInt32(cmdOrder.ExecuteScalar());
                 }
 
+                // Bước 2 + 3: chi tiết hóa đơn và trừ tồn kho.
                 foreach (var line in lines)
                 {
-                    using var insertDetail = new MySqlCommand(@"
-                        INSERT INTO OrderDetails
-                            (OrderId, ProductId, Quantity, UnitPrice, LineTotal)
-                        VALUES (@OrderId, @ProductId, @Quantity, @UnitPrice, @LineTotal)",
-                        connection, transaction);
-                    insertDetail.Parameters.AddWithValue("@OrderId", orderId);
-                    insertDetail.Parameters.AddWithValue("@ProductId", line.ProductId);
-                    insertDetail.Parameters.AddWithValue("@Quantity", line.Quantity);
-                    insertDetail.Parameters.AddWithValue("@UnitPrice", line.Price);
-                    insertDetail.Parameters.AddWithValue("@LineTotal", line.Price * line.Quantity);
-                    insertDetail.ExecuteNonQuery();
+                    const string insertDetailSql = @"
+                        INSERT INTO OrderDetails (OrderId, ProductId, Quantity, UnitPrice, LineTotal)
+                        VALUES (@OrderId, @ProductId, @Quantity, @UnitPrice, @LineTotal)";
+                    using (var cmdDetail = new SqlCommand(insertDetailSql, connection, transaction))
+                    {
+                        cmdDetail.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                        cmdDetail.Parameters.Add("@ProductId", SqlDbType.Int).Value = line.ProductId;
+                        cmdDetail.Parameters.Add("@Quantity", SqlDbType.Int).Value = line.Quantity;
+                        cmdDetail.Parameters.Add("@UnitPrice", SqlDbType.Decimal).Value = line.UnitPrice;
+                        cmdDetail.Parameters.Add("@LineTotal", SqlDbType.Decimal).Value =
+                            line.Quantity * line.UnitPrice;
+                        cmdDetail.ExecuteNonQuery();
+                    }
 
-                    using var updateStock = new MySqlCommand(@"
+                    // Điều kiện StockQuantity >= @Qty là chốt chặn cuối chống tồn âm
+                    // khi hai quầy POS bán cùng lúc.
+                    const string updateStockSql = @"
                         UPDATE Products
-                        SET StockQuantity = StockQuantity - @Quantity
-                        WHERE ProductId = @ProductId AND StockQuantity >= @Quantity",
-                        connection, transaction);
-                    updateStock.Parameters.AddWithValue("@Quantity", line.Quantity);
-                    updateStock.Parameters.AddWithValue("@ProductId", line.ProductId);
-                    if (updateStock.ExecuteNonQuery() == 0)
+                        SET StockQuantity = StockQuantity - @Qty
+                        WHERE ProductId = @ProductId AND StockQuantity >= @Qty";
+                    using var cmdStock = new SqlCommand(updateStockSql, connection, transaction);
+                    cmdStock.Parameters.Add("@Qty", SqlDbType.Int).Value = line.Quantity;
+                    cmdStock.Parameters.Add("@ProductId", SqlDbType.Int).Value = line.ProductId;
+                    if (cmdStock.ExecuteNonQuery() == 0)
+                    {
                         throw new InvalidOperationException(
-                            $"Sản phẩm {line.ProductId} không đủ tồn kho.");
+                            $"Sản phẩm '{line.ProductName}' (ID: {line.ProductId}) không đủ tồn kho!");
+                    }
                 }
 
-                if (!isGuest && rewardPoints > 0)
+                // Bước 4: cộng điểm cho khách thành viên.
+                if (rewardPoints > 0)
                 {
-                    using var addPoints = new MySqlCommand(
-                        "UPDATE Customers SET RewardPoints = RewardPoints + @Points " +
-                        "WHERE CustomerId = @CustomerId", connection, transaction);
-                    addPoints.Parameters.AddWithValue("@Points", rewardPoints);
-                    addPoints.Parameters.AddWithValue("@CustomerId", customerId);
-                    addPoints.ExecuteNonQuery();
+                    const string updatePointsSql = @"
+                        UPDATE Customers
+                        SET RewardPoints = RewardPoints + @Points
+                        WHERE CustomerId = @CustomerId";
+                    using var cmdCustomer = new SqlCommand(updatePointsSql, connection, transaction);
+                    cmdCustomer.Parameters.Add("@Points", SqlDbType.Int).Value = rewardPoints;
+                    cmdCustomer.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
+                    cmdCustomer.ExecuteNonQuery();
                 }
 
+                // Bước 5: chốt giao dịch.
                 transaction.Commit();
 
                 return Ok(new
@@ -194,7 +195,20 @@ namespace CleanHouse.API.Controllers
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
+                // Bước 6: hoàn tác toàn bộ, không để lại hóa đơn/tồn kho nửa vời.
+                try
+                {
+                    transaction.Rollback();
+                }
+                catch (Exception rollbackEx)
+                {
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Lỗi nghiêm trọng khi thực thi Rollback: " + rollbackEx.Message
+                    });
+                }
+
                 return BadRequest(new
                 {
                     success = false,
@@ -204,83 +218,94 @@ namespace CleanHouse.API.Controllers
             }
         }
 
-        // Bài tập mở rộng Tiết 5: hủy hóa đơn, hoàn tồn kho, trừ điểm thưởng.
+        // Bài mở rộng Tiết 5: DELETE /api/checkout/cancel/{orderId}
+        // Hủy hóa đơn + hoàn tồn kho + trừ lại điểm, tất cả trong 1 transaction.
+        // Chỉ Admin được hủy hóa đơn đã thanh toán.
         [HttpDelete("cancel/{orderId}")]
         [Authorize(Roles = "Admin")]
         public IActionResult CancelOrder(int orderId)
         {
-            using var connection = new MySqlConnection(ConnectionString);
+            using var connection = new SqlConnection(ConnectionString);
             connection.Open();
             using var transaction = connection.BeginTransaction();
+
             try
             {
                 int customerId;
-                int rewardPoints;
-                using (var selectOrder = new MySqlCommand(
-                    "SELECT CustomerId, RewardPoints FROM Orders " +
-                    "WHERE OrderId = @Id FOR UPDATE", connection, transaction))
+                int pointsToDeduct;
+                const string getOrderSql =
+                    "SELECT CustomerId, RewardPoints FROM Orders WITH (UPDLOCK) WHERE OrderId = @OrderId";
+                using (var cmdGet = new SqlCommand(getOrderSql, connection, transaction))
                 {
-                    selectOrder.Parameters.AddWithValue("@Id", orderId);
-                    using var reader = selectOrder.ExecuteReader();
+                    cmdGet.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                    using var reader = cmdGet.ExecuteReader();
                     if (!reader.Read())
-                    {
-                        transaction.Rollback();
-                        return NotFound(new { message = "Không tìm thấy hóa đơn." });
-                    }
+                        throw new InvalidOperationException(
+                            $"Không tìm thấy hóa đơn ID = {orderId} để hủy!");
                     customerId = Convert.ToInt32(reader["CustomerId"]);
-                    rewardPoints = Convert.ToInt32(reader["RewardPoints"]);
+                    pointsToDeduct = Convert.ToInt32(reader["RewardPoints"]);
                 }
 
-                var details = new List<(int ProductId, int Quantity)>();
-                using (var selectDetails = new MySqlCommand(
-                    "SELECT ProductId, Quantity FROM OrderDetails WHERE OrderId = @Id",
-                    connection, transaction))
+                var itemsToRestore = new List<(int ProductId, int Quantity)>();
+                const string getDetailsSql =
+                    "SELECT ProductId, Quantity FROM OrderDetails WHERE OrderId = @OrderId";
+                using (var cmdDetails = new SqlCommand(getDetailsSql, connection, transaction))
                 {
-                    selectDetails.Parameters.AddWithValue("@Id", orderId);
-                    using var reader = selectDetails.ExecuteReader();
+                    cmdDetails.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                    using var reader = cmdDetails.ExecuteReader();
                     while (reader.Read())
                     {
-                        details.Add((
+                        itemsToRestore.Add((
                             Convert.ToInt32(reader["ProductId"]),
                             Convert.ToInt32(reader["Quantity"])));
                     }
                 }
 
-                foreach (var detail in details)
+                foreach (var item in itemsToRestore)
                 {
-                    using var restore = new MySqlCommand(
-                        "UPDATE Products SET StockQuantity = StockQuantity + @Quantity " +
-                        "WHERE ProductId = @ProductId", connection, transaction);
-                    restore.Parameters.AddWithValue("@Quantity", detail.Quantity);
-                    restore.Parameters.AddWithValue("@ProductId", detail.ProductId);
-                    restore.ExecuteNonQuery();
+                    const string restoreSql = @"
+                        UPDATE Products
+                        SET StockQuantity = StockQuantity + @Qty
+                        WHERE ProductId = @ProductId";
+                    using var cmdRestore = new SqlCommand(restoreSql, connection, transaction);
+                    cmdRestore.Parameters.Add("@Qty", SqlDbType.Int).Value = item.Quantity;
+                    cmdRestore.Parameters.Add("@ProductId", SqlDbType.Int).Value = item.ProductId;
+                    cmdRestore.ExecuteNonQuery();
                 }
 
-                using (var deductPoints = new MySqlCommand(
-                    "UPDATE Customers SET RewardPoints = GREATEST(0, RewardPoints - @Points) " +
-                    "WHERE CustomerId = @CustomerId", connection, transaction))
+                if (pointsToDeduct > 0)
                 {
-                    deductPoints.Parameters.AddWithValue("@Points", rewardPoints);
-                    deductPoints.Parameters.AddWithValue("@CustomerId", customerId);
-                    deductPoints.ExecuteNonQuery();
+                    const string deductSql = @"
+                        UPDATE Customers
+                        SET RewardPoints = CASE
+                            WHEN RewardPoints >= @Pts THEN RewardPoints - @Pts
+                            ELSE 0
+                        END
+                        WHERE CustomerId = @CustomerId";
+                    using var cmdDeduct = new SqlCommand(deductSql, connection, transaction);
+                    cmdDeduct.Parameters.Add("@Pts", SqlDbType.Int).Value = pointsToDeduct;
+                    cmdDeduct.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
+                    cmdDeduct.ExecuteNonQuery();
                 }
 
-                using (var deleteDetails = new MySqlCommand(
-                    "DELETE FROM OrderDetails WHERE OrderId = @Id", connection, transaction))
+                // Xóa chi tiết trước để không vi phạm khóa ngoại.
+                using (var cmdDelDetails = new SqlCommand(
+                           "DELETE FROM OrderDetails WHERE OrderId = @OrderId",
+                           connection, transaction))
                 {
-                    deleteDetails.Parameters.AddWithValue("@Id", orderId);
-                    deleteDetails.ExecuteNonQuery();
+                    cmdDelDetails.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                    cmdDelDetails.ExecuteNonQuery();
                 }
 
-                using (var deleteOrder = new MySqlCommand(
-                    "DELETE FROM Orders WHERE OrderId = @Id", connection, transaction))
+                using (var cmdDelOrder = new SqlCommand(
+                           "DELETE FROM Orders WHERE OrderId = @OrderId",
+                           connection, transaction))
                 {
-                    deleteOrder.Parameters.AddWithValue("@Id", orderId);
-                    deleteOrder.ExecuteNonQuery();
+                    cmdDelOrder.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                    cmdDelOrder.ExecuteNonQuery();
                 }
 
                 transaction.Commit();
-
                 return Ok(new
                 {
                     success = true,
@@ -289,7 +314,19 @@ namespace CleanHouse.API.Controllers
             }
             catch (Exception ex)
             {
-                transaction.Rollback();
+                try
+                {
+                    transaction.Rollback();
+                }
+                catch (Exception rollbackEx)
+                {
+                    return StatusCode(500, new
+                    {
+                        success = false,
+                        message = "Lỗi nghiêm trọng khi thực thi Rollback: " + rollbackEx.Message
+                    });
+                }
+
                 return BadRequest(new
                 {
                     success = false,
@@ -299,26 +336,54 @@ namespace CleanHouse.API.Controllers
             }
         }
 
-        private static bool CustomerExists(
-            MySqlConnection connection, MySqlTransaction transaction, int customerId)
+        private static (int CustomerId, bool IsGuest) ResolveCustomer(
+            SqlConnection connection, SqlTransaction transaction, CheckoutRequestDto request)
         {
-            using var command = new MySqlCommand(
-                "SELECT COUNT(*) FROM Customers WHERE CustomerId = @Id",
-                connection, transaction);
-            command.Parameters.AddWithValue("@Id", customerId);
-            return Convert.ToInt32(command.ExecuteScalar()) > 0;
-        }
+            if (request.CustomerId.HasValue && request.CustomerId.Value > 0)
+            {
+                using var cmd = new SqlCommand(
+                    "SELECT COUNT(*) FROM Customers WHERE CustomerId = @CustomerId",
+                    connection, transaction);
+                cmd.Parameters.Add("@CustomerId", SqlDbType.Int).Value = request.CustomerId.Value;
+                if (Convert.ToInt32(cmd.ExecuteScalar()) == 0)
+                    throw new InvalidOperationException(
+                        $"Không tìm thấy khách hàng có ID: {request.CustomerId.Value}");
+                return (request.CustomerId.Value, false);
+            }
 
-        private static int? FindCustomerByPhone(
-            MySqlConnection connection, MySqlTransaction transaction, string phone)
-        {
-            using var command = new MySqlCommand(
-                "SELECT CustomerId FROM Customers WHERE PhoneNumber = @Phone",
-                connection, transaction);
-            command.Parameters.AddWithValue("@Phone", phone);
-            var result = command.ExecuteScalar();
-            return result == null || result == DBNull.Value
-                ? null : Convert.ToInt32(result);
+            if (!string.IsNullOrWhiteSpace(request.CustomerPhone))
+            {
+                using var cmd = new SqlCommand(
+                    "SELECT CustomerId FROM Customers WHERE PhoneNumber = @PhoneNumber",
+                    connection, transaction);
+                cmd.Parameters.Add("@PhoneNumber", SqlDbType.NVarChar, 15).Value =
+                    request.CustomerPhone.Trim();
+                var found = cmd.ExecuteScalar();
+                if (found == null || found == DBNull.Value)
+                {
+                    throw new InvalidOperationException(
+                        $"Không tìm thấy khách hàng có SĐT: {request.CustomerPhone.Trim()}. " +
+                        "Hãy tạo khách hàng trước hoặc để trống để bán cho khách vãng lai.");
+                }
+                return (Convert.ToInt32(found), false);
+            }
+
+            // Khách vãng lai: tìm hoặc tạo bản ghi dùng chung trong cùng transaction.
+            using (var cmdFind = new SqlCommand(
+                       "SELECT CustomerId FROM Customers WHERE PhoneNumber = '0000000000'",
+                       connection, transaction))
+            {
+                var guestId = cmdFind.ExecuteScalar();
+                if (guestId != null && guestId != DBNull.Value)
+                    return (Convert.ToInt32(guestId), true);
+            }
+
+            const string insertGuestSql = @"
+                INSERT INTO Customers (CustomerName, PhoneNumber, Address, RewardPoints, MembershipRank)
+                OUTPUT INSERTED.CustomerId
+                VALUES (N'Khách vãng lai', '0000000000', NULL, 0, N'Chuẩn')";
+            using var cmdInsert = new SqlCommand(insertGuestSql, connection, transaction);
+            return (Convert.ToInt32(cmdInsert.ExecuteScalar()), true);
         }
     }
 }

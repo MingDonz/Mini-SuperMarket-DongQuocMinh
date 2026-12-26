@@ -1,10 +1,11 @@
 using System.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace CleanHouse.API.Controllers
 {
+    // DTO tra cứu sản phẩm cho quầy POS
     public class ProductLookupDto
     {
         public int ProductId { get; set; }
@@ -16,9 +17,9 @@ namespace CleanHouse.API.Controllers
         public int CategoryId { get; set; }
     }
 
-    // Buổi 5 - Tiết 2: ADO.NET thuần trên MySQL.
-    // Connected Mode (MySqlDataReader) tra barcode cho POS,
-    // Disconnected Mode (DataTable + MySqlDataAdapter) tải danh sách lưu đệm.
+    // Buổi 5 - Tiết 2: ADO.NET thuần.
+    // Connected Mode (SqlDataReader) tra barcode siêu tốc cho POS,
+    // Disconnected Mode (DataTable + SqlDataAdapter) tải danh sách lưu đệm.
     [Route("api/ado-products")]
     [ApiController]
     [Authorize(Roles = "Admin,Cashier,Warehouse")]
@@ -32,41 +33,34 @@ namespace CleanHouse.API.Controllers
         }
 
         private string ConnectionString =>
-            _configuration.GetConnectionString("MySqlConnection")
-            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:MySqlConnection.");
+            _configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Thiếu ConnectionStrings:DefaultConnection.");
 
-        private static ProductLookupDto ReadProduct(MySqlDataReader reader) => new()
-        {
-            ProductId = Convert.ToInt32(reader["ProductId"]),
-            Barcode = reader["Barcode"].ToString() ?? string.Empty,
-            ProductName = reader["ProductName"].ToString() ?? string.Empty,
-            Unit = reader["Unit"].ToString() ?? string.Empty,
-            Price = Convert.ToDecimal(reader["Price"]),
-            StockQuantity = Convert.ToInt32(reader["StockQuantity"]),
-            CategoryId = Convert.ToInt32(reader["CategoryId"])
-        };
-
-        private const string ProductColumns =
-            "SELECT ProductId, Barcode, ProductName, Unit, Price, StockQuantity, CategoryId FROM Products ";
-
+        // GET /api/ado-products/barcode/{barcode}
         [HttpGet("barcode/{barcode}")]
-        public IActionResult GetByBarcode(string barcode)
+        public IActionResult GetProductByBarcode(string barcode)
         {
             if (string.IsNullOrWhiteSpace(barcode))
                 return BadRequest(new { message = "Mã vạch không được để trống!" });
 
+            const string query = @"
+                SELECT ProductId, Barcode, ProductName, Unit, Price, StockQuantity, CategoryId
+                FROM Products
+                WHERE Barcode = @Barcode";
+
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
-                using var command = new MySqlCommand(
-                    ProductColumns + "WHERE Barcode = @Barcode", connection);
-                command.Parameters.AddWithValue("@Barcode", barcode.Trim());
+                using var connection = new SqlConnection(ConnectionString);
+                using var command = new SqlCommand(query, connection);
+                // SqlParameter chống SQL Injection, tuyệt đối không cộng chuỗi.
+                command.Parameters.Add("@Barcode", SqlDbType.NVarChar, 50).Value = barcode.Trim();
+
                 connection.Open();
                 using var reader = command.ExecuteReader();
                 if (reader.Read())
                     return Ok(ReadProduct(reader));
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new { message = "Lỗi truy vấn SQL: " + ex.Message });
             }
@@ -74,22 +68,30 @@ namespace CleanHouse.API.Controllers
             return NotFound(new { message = $"Không tìm thấy sản phẩm có mã vạch: {barcode}" });
         }
 
+        // GET /api/ado-products/disconnected-cache
         [HttpGet("disconnected-cache")]
         public IActionResult GetProductsDisconnected()
         {
-            var productTable = new DataTable();
+            var productTable = new DataTable("CachedProducts");
+            const string query = @"
+                SELECT ProductId, Barcode, ProductName, Unit, Price, StockQuantity, CategoryId
+                FROM Products
+                ORDER BY ProductId ASC";
+
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
-                using var adapter = new MySqlDataAdapter(
-                    ProductColumns + "ORDER BY ProductId ASC", connection);
+                using var connection = new SqlConnection(ConnectionString);
+                using var command = new SqlCommand(query, connection);
+                using var adapter = new SqlDataAdapter(command);
+                // Fill(): tự Open -> đổ vào DataTable -> tự Close.
                 adapter.Fill(productTable);
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new { message = "Lỗi truy vấn SQL: " + ex.Message });
             }
 
+            // Từ đây kết nối đã đóng, chỉ thao tác trên RAM.
             var resultList = new List<ProductLookupDto>();
             foreach (DataRow row in productTable.Rows)
             {
@@ -113,53 +115,60 @@ namespace CleanHouse.API.Controllers
             });
         }
 
-        // Bài tập 2.1: sản phẩm tồn kho thấp để cảnh báo nhập hàng.
+        // Bài tập 2.1: GET /api/ado-products/filter-stock?minStock=50
+        // Sản phẩm tồn kho <= minStock để cảnh báo nhập thêm hàng.
         [HttpGet("filter-stock")]
-        public IActionResult FilterStock([FromQuery] int minStock = 10)
+        public IActionResult FilterByStock([FromQuery] int minStock = 50)
         {
             if (minStock < 0)
                 return BadRequest(new { message = "minStock không được âm!" });
 
-            var result = new List<ProductLookupDto>();
+            const string query = @"
+                SELECT ProductId, Barcode, ProductName, Unit, Price, StockQuantity, CategoryId
+                FROM Products
+                WHERE StockQuantity <= @MinStock
+                ORDER BY StockQuantity ASC, ProductId ASC";
+
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
-                using var command = new MySqlCommand(
-                    ProductColumns + "WHERE StockQuantity <= @MinStock ORDER BY StockQuantity ASC, ProductId ASC",
-                    connection);
-                command.Parameters.AddWithValue("@MinStock", minStock);
+                using var connection = new SqlConnection(ConnectionString);
+                using var command = new SqlCommand(query, connection);
+                command.Parameters.Add("@MinStock", SqlDbType.Int).Value = minStock;
+
                 connection.Open();
                 using var reader = command.ExecuteReader();
+                var result = new List<ProductLookupDto>();
                 while (reader.Read())
                     result.Add(ReadProduct(reader));
+                return Ok(result);
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new { message = "Lỗi truy vấn SQL: " + ex.Message });
             }
-
-            return Ok(result);
         }
 
-        // Bài tập 2.2: đếm sản phẩm theo danh mục bằng DataTable.
+        // Bài tập 2.2: GET /api/ado-products/count-by-category
+        // Đếm sản phẩm theo nhóm bằng DataTable (Disconnected Mode).
         [HttpGet("count-by-category")]
         public IActionResult CountByCategory()
         {
-            var table = new DataTable();
+            var table = new DataTable("ProductCountByCategory");
+            const string query = @"
+                SELECT c.CategoryId, c.CategoryName, COUNT(p.ProductId) AS Total
+                FROM Categories c
+                LEFT JOIN Products p ON p.CategoryId = c.CategoryId
+                GROUP BY c.CategoryId, c.CategoryName
+                ORDER BY c.CategoryId ASC";
+
             try
             {
-                using var connection = new MySqlConnection(ConnectionString);
-                using var adapter = new MySqlDataAdapter(@"
-                    SELECT c.CategoryId, c.CategoryName,
-                           COUNT(p.ProductId) AS TotalProducts,
-                           COALESCE(SUM(p.StockQuantity), 0) AS TotalStock
-                    FROM Categories c
-                    LEFT JOIN Products p ON p.CategoryId = c.CategoryId
-                    GROUP BY c.CategoryId, c.CategoryName
-                    ORDER BY c.CategoryId ASC", connection);
+                using var connection = new SqlConnection(ConnectionString);
+                using var command = new SqlCommand(query, connection);
+                using var adapter = new SqlDataAdapter(command);
                 adapter.Fill(table);
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 return StatusCode(500, new { message = "Lỗi truy vấn SQL: " + ex.Message });
             }
@@ -171,11 +180,21 @@ namespace CleanHouse.API.Controllers
                 {
                     categoryId = Convert.ToInt32(row["CategoryId"]),
                     categoryName = row["CategoryName"].ToString() ?? string.Empty,
-                    totalProducts = Convert.ToInt32(row["TotalProducts"]),
-                    totalStock = Convert.ToInt32(row["TotalStock"])
+                    total = Convert.ToInt32(row["Total"])
                 });
             }
             return Ok(result);
         }
+
+        private static ProductLookupDto ReadProduct(SqlDataReader reader) => new()
+        {
+            ProductId = Convert.ToInt32(reader["ProductId"]),
+            Barcode = reader["Barcode"].ToString() ?? string.Empty,
+            ProductName = reader["ProductName"].ToString() ?? string.Empty,
+            Unit = reader["Unit"].ToString() ?? string.Empty,
+            Price = Convert.ToDecimal(reader["Price"]),
+            StockQuantity = Convert.ToInt32(reader["StockQuantity"]),
+            CategoryId = Convert.ToInt32(reader["CategoryId"])
+        };
     }
 }

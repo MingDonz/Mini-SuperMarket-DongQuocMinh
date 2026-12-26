@@ -1,4 +1,4 @@
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace Lab05_Tiet1_AdoNet.Exercises
 {
@@ -9,7 +9,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
         public static void Run(string connString)
         {
             Console.WriteLine("=== BÀI 4: MÔ PHỎNG TRANSACTION ROLLBACK ===");
-            using var connection = new MySqlConnection(connString);
+            using var connection = new SqlConnection(connString);
             connection.Open();
 
             int stockBefore = GetStock(connection, 1);
@@ -18,7 +18,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
             using var transaction = connection.BeginTransaction();
             try
             {
-                using (var cmd1 = new MySqlCommand(
+                using (var cmd1 = new SqlCommand(
                     "UPDATE Products SET StockQuantity = StockQuantity - 1 WHERE ProductId = 1",
                     connection, transaction))
                 {
@@ -27,14 +27,14 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                 }
 
                 // Cố tình gây lỗi: bảng không tồn tại.
-                using var cmd2 = new MySqlCommand(
+                using var cmd2 = new SqlCommand(
                     "UPDATE BangKhongTonTai SET StockQuantity = 0 WHERE ProductId = 2",
                     connection, transaction);
                 cmd2.ExecuteNonQuery();
 
                 transaction.Commit();
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 transaction.Rollback();
                 Console.WriteLine($"-> Lỗi xảy ra: {ex.Message}");
@@ -48,9 +48,9 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                 : "-> Cảnh báo: tồn kho thay đổi, Transaction chưa đúng.");
         }
 
-        private static int GetStock(MySqlConnection connection, int productId)
+        private static int GetStock(SqlConnection connection, int productId)
         {
-            using var command = new MySqlCommand(
+            using var command = new SqlCommand(
                 "SELECT StockQuantity FROM Products WHERE ProductId = @Id", connection);
             command.Parameters.AddWithValue("@Id", productId);
             return Convert.ToInt32(command.ExecuteScalar());

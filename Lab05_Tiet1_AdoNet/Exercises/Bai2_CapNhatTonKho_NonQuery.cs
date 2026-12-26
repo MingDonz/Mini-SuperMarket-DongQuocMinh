@@ -1,5 +1,5 @@
 using System.Data;
-using MySqlConnector;
+using Microsoft.Data.SqlClient;
 
 namespace Lab05_Tiet1_AdoNet.Exercises
 {
@@ -24,7 +24,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                 return;
             }
 
-            using var connection = new MySqlConnection(connString);
+            using var connection = new SqlConnection(connString);
             try
             {
                 // Tuyệt đối không cộng chuỗi SQL để tránh SQL Injection.
@@ -33,10 +33,10 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                     SET StockQuantity = @Stock
                     WHERE ProductId = @Id";
 
-                using var command = new MySqlCommand(updateSql, connection);
+                using var command = new SqlCommand(updateSql, connection);
                 // Khai báo SqlDbType rõ ràng tránh lệch kiểu ngầm định.
-                command.Parameters.Add("@Stock", MySqlDbType.Int32).Value = newStock;
-                command.Parameters.Add("@Id", MySqlDbType.Int32).Value = productId;
+                command.Parameters.Add("@Stock", SqlDbType.Int).Value = newStock;
+                command.Parameters.Add("@Id", SqlDbType.Int).Value = productId;
 
                 connection.Open();
                 int rowsAffected = command.ExecuteNonQuery();
@@ -45,7 +45,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                     ? $"-> Thành công: Đã cập nhật SP ID={productId} -> Tồn kho={newStock} ({rowsAffected} dòng)."
                     : $"-> Không tìm thấy sản phẩm có ID={productId} để cập nhật.");
             }
-            catch (MySqlException ex)
+            catch (SqlException ex)
             {
                 Console.WriteLine($"[LỖI SQL]: {ex.Message}");
             }
