@@ -94,7 +94,23 @@ app.MapControllers();
 // Buổi 5 - Tiết 3: tạo sẵn Stored Procedure báo cáo nếu DB đã tồn tại.
 // Nếu chưa chạy Update-Database thì bỏ qua, không làm sập API;
 // script tương đương để chạy tay trong SSMS ở Database/StoredProcedures.sql.
-if (!string.IsNullOrWhiteSpace(connectionString))
+if (string.Equals(databaseProvider, "MySql", StringComparison.OrdinalIgnoreCase))
+{
+    // MySQL: tạo schema + seed trực tiếp, không dùng migration SQL Server.
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CleanHouseDbContext>();
+        db.Database.EnsureCreated();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex,
+            "Chưa tạo được database MySQL. Kiểm tra MySQL đang chạy và " +
+            "ConnectionStrings:MySqlConnection trong appsettings.json.");
+    }
+}
+else if (!string.IsNullOrWhiteSpace(connectionString))
 {
     try
     {
