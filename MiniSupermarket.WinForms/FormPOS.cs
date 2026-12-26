@@ -26,6 +26,7 @@ namespace CleanHouse.WinForms
         private readonly Button btnCheckout = new();
         private readonly Button btnClearCart = new();
         private readonly Button btnFindCustomer = new();
+        private readonly Button btnScanBarcode = new();
         private Panel? _cartPanel;
         private Panel? _payPanel;
 
@@ -70,6 +71,23 @@ namespace CleanHouse.WinForms
             txtBarcode.Font = new Font("Segoe UI", 12);
             txtBarcode.KeyDown += txtBarcode_KeyDown;
             Controls.Add(txtBarcode);
+
+            btnScanBarcode.Text = "Quét mã";
+            btnScanBarcode.Location = new Point(518, 39);
+            btnScanBarcode.Size = new Size(100, 30);
+            btnScanBarcode.Click += async (_, _) =>
+            {
+                if (string.IsNullOrWhiteSpace(txtBarcode.Text))
+                {
+                    txtBarcode.Focus();
+                    return;
+                }
+                var barcode = txtBarcode.Text.Trim();
+                txtBarcode.Clear();
+                await AddProductToCartByBarcodeAsync(barcode);
+                txtBarcode.Focus();
+            };
+            Controls.Add(btnScanBarcode);
 
             Controls.Add(new Label
             {
@@ -196,6 +214,7 @@ namespace CleanHouse.WinForms
             UiTheme.StyleInput(txtCustomerPhone);
             UiTheme.StyleInput(txtCashReceived);
             UiTheme.StyleButton(btnFindCustomer);
+            UiTheme.StyleButton(btnScanBarcode, UiTheme.ButtonKind.Primary);
             UiTheme.StyleButton(btnCheckout, UiTheme.ButtonKind.Success);
             btnCheckout.Font = UiTheme.Font(13, FontStyle.Bold);
             UiTheme.StyleButton(btnClearCart, UiTheme.ButtonKind.Danger);
@@ -242,7 +261,8 @@ namespace CleanHouse.WinForms
 
             int innerX = margin + 8;
             int innerWidth = cartWidth - 16;
-            txtBarcode.Width = Math.Max(240, innerWidth - 190);
+            txtBarcode.Width = Math.Max(240, innerWidth - 298);
+            btnScanBarcode.Left = innerX + innerWidth - 100;
             dgvProducts.SetBounds(innerX, 100, innerWidth,
                 Math.Max(140, (height - 320) / 2));
             int cartTop = dgvProducts.Bottom + 32;
