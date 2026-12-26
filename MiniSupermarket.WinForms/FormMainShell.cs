@@ -20,6 +20,7 @@ namespace CleanHouse.WinForms
         private readonly Button btnProduct = new();
         private readonly Button btnCustomer = new();
         private readonly Button btnInvoices = new();
+        private readonly Button btnGoodsReceipt = new();
         private readonly Button btnReports = new();
         private readonly Button btnUserManage = new();
         private readonly Button btnLogout = new();
@@ -129,6 +130,7 @@ namespace CleanHouse.WinForms
             ConfigureNavButton(btnReports, "Báo cáo  F5", 276, btnReports_Click);
             ConfigureNavButton(btnUserManage, "Tài khoản & Cài đặt  F6", 324, btnUserManage_Click);
             ConfigureNavButton(btnInvoices, "Hóa đơn  F7", 372, btnInvoices_Click);
+            ConfigureNavButton(btnGoodsReceipt, "Nhập kho", 420, btnGoodsReceipt_Click);
 
             // Thông tin nhân viên ở đáy Sidebar như docs MainForm.
             lblSidebarUser.ForeColor = Color.FromArgb(203, 213, 225);
@@ -256,6 +258,7 @@ namespace CleanHouse.WinForms
                     btnReports.Visible = true;
                     btnUserManage.Visible = true;
                     btnInvoices.Visible = true;
+                    btnGoodsReceipt.Visible = true;
                     break;
 
                 case "CASHIER":
@@ -266,6 +269,7 @@ namespace CleanHouse.WinForms
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     btnInvoices.Visible = true;
+                    btnGoodsReceipt.Visible = false;
                     break;
 
                 case "WAREHOUSE":
@@ -274,6 +278,7 @@ namespace CleanHouse.WinForms
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     btnInvoices.Visible = false;
+                    btnGoodsReceipt.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     break;
@@ -297,7 +302,7 @@ namespace CleanHouse.WinForms
             Button[] ordered =
             {
                 btnPOS, btnCategory, btnProduct, btnCustomer,
-                btnReports, btnUserManage, btnInvoices
+                btnReports, btnUserManage, btnInvoices, btnGoodsReceipt
             };
 
             int top = 92;
@@ -343,6 +348,7 @@ namespace CleanHouse.WinForms
             if (button == btnProduct) return "Sản phẩm";
             if (button == btnCustomer) return "Khách hàng";
             if (button == btnInvoices) return "Hóa đơn";
+            if (button == btnGoodsReceipt) return "Nhập kho";
             if (button == btnReports) return "Báo cáo";
             if (button == btnUserManage) return "Tài khoản & Cài đặt";
             return "Trang chủ";
@@ -406,6 +412,22 @@ namespace CleanHouse.WinForms
             }
             OpenChildForm(new FormInvoiceManagement(),
                 "HÓA ĐƠN BÁN HÀNG", btnInvoices);
+        }
+
+        private void btnGoodsReceipt_Click(object? sender, EventArgs e)
+        {
+            // RBAC lớp 2: chỉ Admin/Warehouse được nhập kho.
+            if (!string.Equals(SessionManager.CurrentRole, "Admin",
+                    StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(SessionManager.CurrentRole, "Warehouse",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Bạn không có quyền nhập kho!",
+                    "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormGoodsReceiptManagement(),
+                "QUẢN LÝ NHẬP KHO & PHIẾU NHẬP", btnGoodsReceipt);
         }
 
         private void btnReports_Click(object? sender, EventArgs e)

@@ -11,6 +11,7 @@ namespace CleanHouse.WinForms
         private readonly List<CartItemDto> _cart = new();
 
         private readonly TextBox txtBarcode = new();
+        private readonly DataGridView dgvProducts = new();
         private readonly DataGridView dgvCart = new();
         private readonly TextBox txtCustomerPhone = new();
         private readonly Label lblCustomerName = new();
@@ -29,7 +30,9 @@ namespace CleanHouse.WinForms
         {
             InitializeComponent();
             SetupCartGrid();
+            SetupProductGrid();
             UpdateCartDisplay();
+            Load += async (_, _) => await LoadProductsAsync();
         }
 
         private void InitializeComponent()
@@ -68,8 +71,36 @@ namespace CleanHouse.WinForms
             txtBarcode.KeyDown += txtBarcode_KeyDown;
             Controls.Add(txtBarcode);
 
-            dgvCart.Location = new Point(16, 82);
-            dgvCart.Size = new Size(650, 494);
+            Controls.Add(new Label
+            {
+                Text = "Sản phẩm mẫu (nhấp đúp để thêm vào giỏ):",
+                AutoSize = true,
+                Location = new Point(16, 76),
+                Font = UiTheme.Font(10.5f, FontStyle.Bold)
+            });
+            dgvProducts.Location = new Point(16, 100);
+            dgvProducts.Size = new Size(650, 176);
+            dgvProducts.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            dgvProducts.AllowUserToAddRows = false;
+            dgvProducts.ReadOnly = true;
+            dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dgvProducts.CellDoubleClick += async (_, e) =>
+            {
+                if (e.RowIndex >= 0 &&
+                    dgvProducts.Rows[e.RowIndex].DataBoundItem is ProductDto product)
+                    await AddProductToCartByBarcodeAsync(product.Barcode);
+            };
+            Controls.Add(dgvProducts);
+
+            Controls.Add(new Label
+            {
+                Text = "Giỏ hàng:",
+                AutoSize = true,
+                Location = new Point(16, 284),
+                Font = UiTheme.Font(10.5f, FontStyle.Bold)
+            });
+            dgvCart.Location = new Point(16, 308);
+            dgvCart.Size = new Size(650, 268);
             dgvCart.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
                              AnchorStyles.Left | AnchorStyles.Right;
             dgvCart.AllowUserToAddRows = false;
@@ -160,6 +191,7 @@ namespace CleanHouse.WinForms
             Controls.Add(btnClearCart);
 
             UiTheme.StyleGrid(dgvCart);
+            UiTheme.StyleGrid(dgvProducts);
             UiTheme.StyleInput(txtBarcode);
             UiTheme.StyleInput(txtCustomerPhone);
             UiTheme.StyleInput(txtCashReceived);
@@ -257,6 +289,44 @@ namespace CleanHouse.WinForms
                 Width = 120,
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" }
             });
+        }
+
+        private void SetupProductGrid()
+        {
+            dgvProducts.AutoGenerateColumns = false;
+            dgvProducts.Columns.Clear();
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "Barcode", HeaderText = "Mã vạch", Width = 110 });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = "ProductName",
+                HeaderText = "Tên Sản Phẩm",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = "Price",
+                HeaderText = "Đơn Giá",
+                Width = 100,
+                DefaultCellStyle = new DataGridViewCellStyle { Format = "N0" }
+            });
+            dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "StockQuantity", HeaderText = "Tồn kho", Width = 80 });
+        }
+
+        private async Task LoadProductsAsync()
+        {
+            try
+            {
+                var products = await ApiClientService.Client
+                    .GetFromJsonAsync<List<ProductDto>>("products");
+                dgvProducts.DataSource = products;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi nạp danh sách sản phẩm mẫu: " + ex.Message,
+                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void FormPOS_KeyDown(object? sender, KeyEventArgs e)
