@@ -9,22 +9,118 @@ namespace CleanHouse.WinForms
             AcceptButton = btnLogin;
             txtPass.UseSystemPasswordChar = true;
 
-            // Giao diện docs: nền xám nhạt, thẻ trắng, nút chính màu nhấn.
-            BackColor = UiTheme.Background;
+            ApplyLoginUi();
+        }
+
+        // Giao diện đăng nhập theo theme chung: nền tối như Sidebar,
+        // thẻ trắng ở giữa, nhãn nằm trên ô nhập để không bị che chữ.
+        // Chỉ đổi trình bày, giữ nguyên logic đăng nhập và control Designer.
+        private void ApplyLoginUi()
+        {
+            ClientSize = new Size(560, 620);
+            MinimumSize = new Size(560, 620);
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = UiTheme.Sidebar;
             Font = UiTheme.Font(10.5f);
-            UiTheme.StyleInput(txtUser);
-            UiTheme.StyleInput(txtPass);
-            UiTheme.StyleButton(btnLogin, UiTheme.ButtonKind.Primary);
-            btnLogin.Text = "ĐĂNG NHẬP";
-            btnLogin.Height = Math.Max(btnLogin.Height, 40);
-            foreach (Control control in Controls)
+
+            var card = UiTheme.Card(70, 70, 420, 480);
+            Controls.Add(card);
+            card.SendToBack();
+
+            var lblBrand = new Label
             {
-                if (control is Label label)
-                {
-                    label.Font = UiTheme.Font(10.5f, FontStyle.Bold);
-                    label.ForeColor = UiTheme.Text;
-                }
-            }
+                Text = "Clean House",
+                AutoSize = false,
+                Size = new Size(420, 40),
+                Location = new Point(70, 104),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = UiTheme.Font(24, FontStyle.Bold),
+                ForeColor = UiTheme.Sidebar,
+                BackColor = UiTheme.Surface
+            };
+            Controls.Add(lblBrand);
+
+            var lblSub = new Label
+            {
+                Text = "POS & Inventory - Đăng nhập hệ thống",
+                AutoSize = false,
+                Size = new Size(420, 24),
+                Location = new Point(70, 148),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = UiTheme.Font(10.5f),
+                ForeColor = UiTheme.Muted,
+                BackColor = UiTheme.Surface
+            };
+            Controls.Add(lblSub);
+
+            // Hai nhãn Designer cũ: đổi chữ và đưa lên trên ô nhập.
+            var labels = Controls.OfType<Label>()
+                .Where(l => l != lblBrand && l != lblSub)
+                .OrderBy(l => l.Top)
+                .ToList();
+            if (labels.Count >= 1)
+                ConfigureFieldLabel(labels[0], "Tài khoản", 206);
+            if (labels.Count >= 2)
+                ConfigureFieldLabel(labels[1], "Mật khẩu", 292);
+
+            txtUser.Location = new Point(110, 234);
+            txtUser.Size = new Size(340, 36);
+            txtUser.PlaceholderText = "Nhập tên đăng nhập";
+            UiTheme.StyleInput(txtUser);
+            txtUser.BringToFront();
+
+            txtPass.Location = new Point(110, 320);
+            txtPass.Size = new Size(340, 36);
+            txtPass.PlaceholderText = "Nhập mật khẩu";
+            UiTheme.StyleInput(txtPass);
+            txtPass.BringToFront();
+
+            var chkShowPassword = new CheckBox
+            {
+                Text = "Hiện mật khẩu",
+                AutoSize = true,
+                Location = new Point(110, 368),
+                Font = UiTheme.Font(10),
+                ForeColor = UiTheme.Text,
+                BackColor = UiTheme.Surface
+            };
+            chkShowPassword.CheckedChanged += (_, _) =>
+                txtPass.UseSystemPasswordChar = !chkShowPassword.Checked;
+            Controls.Add(chkShowPassword);
+
+            btnLogin.Text = "ĐĂNG NHẬP";
+            btnLogin.Location = new Point(110, 408);
+            btnLogin.Size = new Size(340, 48);
+            UiTheme.StyleButton(btnLogin, UiTheme.ButtonKind.Primary);
+            btnLogin.Font = UiTheme.Font(12, FontStyle.Bold);
+            btnLogin.BringToFront();
+
+            var lblFooter = new Label
+            {
+                Text = "Hệ thống quản lý bán lẻ & tồn kho",
+                AutoSize = false,
+                Size = new Size(420, 22),
+                Location = new Point(70, 574),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = UiTheme.Font(9.5f),
+                ForeColor = Color.FromArgb(148, 163, 184),
+                BackColor = UiTheme.Sidebar
+            };
+            Controls.Add(lblFooter);
+
+            txtUser.Focus();
+        }
+
+        private static void ConfigureFieldLabel(Label label, string text, int y)
+        {
+            label.Text = text;
+            label.AutoSize = false;
+            label.Size = new Size(340, 24);
+            label.Location = new Point(110, y);
+            label.Font = UiTheme.Font(10.5f, FontStyle.Bold);
+            label.ForeColor = UiTheme.Text;
+            label.BackColor = UiTheme.Surface;
+            label.BringToFront();
         }
 
         private async void btnLogin_Click(object sender, EventArgs e)
