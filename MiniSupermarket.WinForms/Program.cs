@@ -1,18 +1,25 @@
-namespace MiniSupermarket.WinForms
+namespace CleanHouse.WinForms
 {
     internal static class Program
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            //Application.Run(new FormCategoryManagement());
-            Application.Run(new FormCustomerManagement());
+
+            // Buổi 4: Đăng nhập -> FormMainShell (sidebar + RBAC).
+            // Đăng xuất trong Shell trả DialogResult.Retry để quay lại FormLogin,
+            // đóng Shell bằng nút X thì thoát ứng dụng.
+            while (true)
+            {
+                using var loginForm = new FormLogin();
+                if (loginForm.ShowDialog() != DialogResult.OK)
+                    break;
+
+                using var mainShell = new FormMainShell();
+                if (mainShell.ShowDialog() != DialogResult.Retry)
+                    break;
+            }
         }
     }
 }

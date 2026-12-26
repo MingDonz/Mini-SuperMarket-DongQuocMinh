@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="MiniSupermarket.API/MiniSupermarket.API.csproj" />
+  <Project Path="MiniSupermarket.API/CleanHouse.API.csproj" />
   <Project Path="MiniSupermarket.WinForms/MiniSupermarket.WinForms.csproj" />
+  <Project Path="Lab05_Tiet1_AdoNet/Lab05_Tiet1_AdoNet.csproj" />
 </Solution>

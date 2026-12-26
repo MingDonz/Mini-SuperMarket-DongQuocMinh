@@ -1,0 +1,6 @@
+@CleanHouse.AP_HostAddress = http://localhost:5142
+
+GET {{CleanHouse.AP_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

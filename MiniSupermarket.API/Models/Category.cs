@@ -1,13 +1,34 @@
-﻿namespace MiniSupermarket.API.Models
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
+
+namespace CleanHouse.API.Models
 {
-    // Lớp biểu diễn thực thể Nhóm hàng hóa trong siêu thị mini
+    /// <summary>
+    /// Nhóm hóa phẩm tẩy rửa của cửa hàng Clean House
+    /// Ánh xạ tương ứng với bảng [Categories] trong SQL Server
+    /// </summary>
+    [Table("Categories")]
     public class Category
     {
-        // Mã định danh nhóm hàng (Khóa chính)
+        // 1. Khóa chính tự tăng IDENTITY(1,1)
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int CategoryId { get; set; }
-        // Tên nhóm hàng (Bắt buộc, không được để trống)
+
+        // 2. Tên nhóm hàng: Bắt buộc, tối đa 100 ký tự
+        [Required(ErrorMessage = "Tên nhóm hàng không được để trống!")]
+        [StringLength(100, ErrorMessage = "Tên nhóm hàng không vượt quá 100 ký tự!")]
         public string CategoryName { get; set; } = string.Empty;
-        // Mô tả chi tiết về nhóm hàng (Có thể để trống)
+
+        // 3. Mô tả chi tiết nhóm hàng (Cho phép null)
+        [StringLength(255)]
         public string? Description { get; set; }
+
+        // Quan hệ 1-Nhiều: 1 nhóm hàng chứa nhiều sản phẩm
+        // [JsonIgnore] ngăn lỗi lặp vòng vô hạn khi serialize JSON
+        [JsonIgnore]
+        public virtual ICollection<Product> Products { get; set; } = new List<Product>();
     }
 }
