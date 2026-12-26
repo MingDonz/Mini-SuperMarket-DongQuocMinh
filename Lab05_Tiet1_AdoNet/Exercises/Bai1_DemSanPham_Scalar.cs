@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using MySqlConnector;
 
 namespace Lab05_Tiet1_AdoNet.Exercises
 {
@@ -10,11 +10,11 @@ namespace Lab05_Tiet1_AdoNet.Exercises
             Console.WriteLine("=== BÀI 1: ĐẾM TỔNG SỐ MẶT HÀNG (ExecuteScalar) ===");
 
             // using đảm bảo kết nối tự đóng kể cả khi có lỗi.
-            using var connection = new SqlConnection(connString);
+            using var connection = new MySqlConnection(connString);
             try
             {
                 const string query = "SELECT COUNT(*) FROM Products";
-                using var command = new SqlCommand(query, connection);
+                using var command = new MySqlCommand(query, connection);
 
                 connection.Open();
                 Console.WriteLine("-> Đã kết nối SQL Server.");
@@ -26,7 +26,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
 
                 Console.WriteLine($"-> Tổng số mặt hàng trong kho: {totalCount} sản phẩm.");
             }
-            catch (SqlException ex)
+            catch (MySqlException ex)
             {
                 Console.WriteLine(
                     $"[LỖI SQL]: Kiểm tra tên Server/DB/bảng Products. Chi tiết: {ex.Message}");

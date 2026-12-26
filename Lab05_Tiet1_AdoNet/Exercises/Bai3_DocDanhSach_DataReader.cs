@@ -1,15 +1,15 @@
-using Microsoft.Data.SqlClient;
+using MySqlConnector;
 
 namespace Lab05_Tiet1_AdoNet.Exercises
 {
-    // Bài 3: ExecuteReader() + SqlDataReader forward-only, read-only.
+    // Bài 3: ExecuteReader() + MySqlDataReader forward-only, read-only.
     public static class Bai3_DocDanhSach_DataReader
     {
         public static void Run(string connString)
         {
-            Console.WriteLine("=== BÀI 3: DUYỆT DANH SÁCH SẢN PHẨM (SqlDataReader) ===");
+            Console.WriteLine("=== BÀI 3: DUYỆT DANH SÁCH SẢN PHẨM (MySqlDataReader) ===");
 
-            using var connection = new SqlConnection(connString);
+            using var connection = new MySqlConnection(connString);
             try
             {
                 const string query = @"
@@ -17,10 +17,10 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                     FROM Products
                     ORDER BY ProductId ASC";
 
-                using var command = new SqlCommand(query, connection);
+                using var command = new MySqlCommand(query, connection);
                 connection.Open();
 
-                // SqlDataReader cần connection mở trong suốt quá trình đọc.
+                // MySqlDataReader cần connection mở trong suốt quá trình đọc.
                 using var reader = command.ExecuteReader();
 
                 Console.WriteLine(new string('-', 90));
@@ -47,7 +47,7 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                 Console.WriteLine(new string('-', 90));
                 Console.WriteLine($"-> Đã đọc thành công {count} mặt hàng.");
             }
-            catch (SqlException ex)
+            catch (MySqlException ex)
             {
                 Console.WriteLine($"[LỖI SQL]: {ex.Message}");
             }

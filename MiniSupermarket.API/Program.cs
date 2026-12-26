@@ -102,6 +102,9 @@ if (string.Equals(databaseProvider, "MySql", StringComparison.OrdinalIgnoreCase)
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CleanHouseDbContext>();
         db.Database.EnsureCreated();
+        var mySqlConnection = builder.Configuration.GetConnectionString("MySqlConnection");
+        if (!string.IsNullOrWhiteSpace(mySqlConnection))
+            MySqlStoredProcedureInitializer.EnsureCreated(mySqlConnection);
     }
     catch (Exception ex)
     {
