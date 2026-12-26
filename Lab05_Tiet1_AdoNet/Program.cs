@@ -1,4 +1,8 @@
+using System.Text;
 using Lab05_Tiet1_AdoNet.Exercises;
+
+Console.OutputEncoding = Encoding.UTF8;
+Console.InputEncoding = Encoding.UTF8;
 
 // Buổi 5 - Tiết 1: ADO.NET căn bản trên CleanHouseDb.
 // MySQL: sửa Password cho đúng máy của Minh.
