@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 // đổi "DatabaseProvider": "MySql" trong appsettings.json để dùng MySQL
 // với ConnectionStrings:MySqlConnection.
 var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<CleanHouseDbContext>(options =>
 {
     if (string.Equals(databaseProvider, "MySql", StringComparison.OrdinalIgnoreCase))
