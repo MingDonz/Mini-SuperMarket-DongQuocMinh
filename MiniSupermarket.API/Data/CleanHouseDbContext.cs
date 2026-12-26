@@ -91,16 +91,23 @@ namespace CleanHouse.API.Data
                 new Category { CategoryId = 10, CategoryName = "Túi rác & đóng gói", Description = "Túi rác sinh học, bao xốp, màng bọc thực phẩm" }
             );
 
-            // 3. SUPPLIERS (8 nhà cung cấp hóa phẩm)
+            // 3. SUPPLIERS (15 nhà cung cấp hóa phẩm, địa chỉ phường/xã hiện hành sau sắp xếp hành chính 2025)
             modelBuilder.Entity<Supplier>().HasData(
-                new Supplier { SupplierId = 1, SupplierName = "Công ty TNHH Unilever Việt Nam", ContactName = "Anh Tuấn", PhoneNumber = "02838221234", Address = "KCN Tây Bắc Củ Chi, TPHCM" },
-                new Supplier { SupplierId = 2, SupplierName = "Công ty TNHH Procter & Gamble Việt Nam", ContactName = "Chị Lan", PhoneNumber = "02839101234", Address = "KCN Đồng An, Bình Dương" },
-                new Supplier { SupplierId = 3, SupplierName = "Công ty CP Bột giặt Lix", ContactName = "Anh Hùng", PhoneNumber = "02839601234", Address = "Quận Bình Tân, TPHCM" },
-                new Supplier { SupplierId = 4, SupplierName = "Công ty TNHH Mỹ Hảo", ContactName = "Chị Mai", PhoneNumber = "02838761234", Address = "Quận 12, TPHCM" },
-                new Supplier { SupplierId = 5, SupplierName = "Công ty TNHH Kao Việt Nam", ContactName = "Anh Nam", PhoneNumber = "02838251234", Address = "KCN Amata, Đồng Nai" },
-                new Supplier { SupplierId = 6, SupplierName = "Công ty TNHH Hóa chất Đại Việt", ContactName = "Anh Sơn", PhoneNumber = "02837561234", Address = "KCN Tân Tạo, TPHCM" },
-                new Supplier { SupplierId = 7, SupplierName = "Nhà phân phối An Phát", ContactName = "Chị Hương", PhoneNumber = "0903111222", Address = "Quận Gò Vấp, TPHCM" },
-                new Supplier { SupplierId = 8, SupplierName = "Công ty TNHH Thương mại Minh Khang", ContactName = "Anh Khang", PhoneNumber = "0918333444", Address = "Quận Tân Bình, TPHCM" }
+                new Supplier { SupplierId = 1, SupplierName = "Công ty TNHH Unilever Việt Nam", ContactName = "Anh Tuấn", PhoneNumber = "02838221234", Address = "KCN Tây Bắc Củ Chi, Xã Tân An Hội, TP.HCM" },
+                new Supplier { SupplierId = 2, SupplierName = "Công ty TNHH Procter & Gamble Việt Nam", ContactName = "Chị Lan", PhoneNumber = "02839101234", Address = "KCN Đồng An, Phường Bình Hòa, TP.HCM" },
+                new Supplier { SupplierId = 3, SupplierName = "Công ty CP Bột giặt Lix", ContactName = "Anh Hùng", PhoneNumber = "02839601234", Address = "Phường Bình Tân, TP.HCM" },
+                new Supplier { SupplierId = 4, SupplierName = "Công ty TNHH Mỹ Hảo", ContactName = "Chị Mai", PhoneNumber = "02838761234", Address = "Phường Tân Thới Hiệp, TP.HCM" },
+                new Supplier { SupplierId = 5, SupplierName = "Công ty TNHH Kao Việt Nam", ContactName = "Anh Nam", PhoneNumber = "02838251234", Address = "KCN Amata, Phường Long Bình, TP. Đồng Nai" },
+                new Supplier { SupplierId = 6, SupplierName = "Công ty TNHH Hóa chất Đại Việt", ContactName = "Anh Sơn", PhoneNumber = "02837561234", Address = "KCN Tân Tạo, Phường Tân Tạo, TP.HCM" },
+                new Supplier { SupplierId = 7, SupplierName = "Nhà phân phối An Phát", ContactName = "Chị Hương", PhoneNumber = "0903111222", Address = "Phường Gò Vấp, TP.HCM" },
+                new Supplier { SupplierId = 8, SupplierName = "Công ty TNHH Thương mại Minh Khang", ContactName = "Anh Khang", PhoneNumber = "0918333444", Address = "Phường Tân Bình, TP.HCM" },
+                new Supplier { SupplierId = 9, SupplierName = "Công ty TNHH SC Johnson Việt Nam", ContactName = "Chị Thảo", PhoneNumber = "02839112233", Address = "KCN Sóng Thần, Phường Dĩ An, TP.HCM" },
+                new Supplier { SupplierId = 10, SupplierName = "Công ty CP Hóa phẩm Tẩy rửa Miền Nam", ContactName = "Anh Dũng", PhoneNumber = "02838665544", Address = "Phường Chánh Hưng, TP.HCM" },
+                new Supplier { SupplierId = 11, SupplierName = "Nhà phân phối Tân Tiến", ContactName = "Chị Hạnh", PhoneNumber = "0909777888", Address = "Phường Bình Thạnh, TP.HCM" },
+                new Supplier { SupplierId = 12, SupplierName = "Công ty TNHH Thương mại Dịch vụ Hoàng Gia", ContactName = "Anh Gia", PhoneNumber = "0912555666", Address = "Phường Diên Hồng, TP.HCM" },
+                new Supplier { SupplierId = 13, SupplierName = "Công ty TNHH Hóa chất Phương Nam", ContactName = "Anh Phương", PhoneNumber = "02837559988", Address = "KCN Lê Minh Xuân, Xã Bình Lợi, TP.HCM" },
+                new Supplier { SupplierId = 14, SupplierName = "Nhà phân phối Đức Anh", ContactName = "Anh Đức", PhoneNumber = "0938111222", Address = "Phường Thủ Đức, TP.HCM" },
+                new Supplier { SupplierId = 15, SupplierName = "Công ty TNHH Sản xuất Thương mại Việt Clean", ContactName = "Chị Việt", PhoneNumber = "02839663322", Address = "Phường Bình Tân, TP.HCM" }
             );
 
             // 4. PRODUCTS (15 mặt hàng hóa phẩm, kèm giá nhập / giá bán / tồn kho)
@@ -122,18 +129,23 @@ namespace CleanHouse.API.Data
                 new Product { ProductId = 15, Barcode = "893600100015", ProductName = "Túi rác sinh học tự hủy cuộn 1kg", Unit = "Cuộn", CostPrice = 32000m, Price = 42000m, StockQuantity = 95, MinStockQuantity = 15, CategoryId = 10, SupplierId = 7 }
             );
 
-            // 5. CUSTOMERS (10 khách hàng thân thiết)
+            // 5. CUSTOMERS (15 khách hàng thân thiết, địa chỉ phường hiện hành sau sắp xếp hành chính 2025)
             modelBuilder.Entity<Customer>().HasData(
-                new Customer { CustomerId = 1, CustomerName = "Trần Văn Hoàng", PhoneNumber = "0903123456", Address = "123 Lê Lợi, Quận 1, TPHCM", RewardPoints = 120, MembershipRank = "Bạc" },
-                new Customer { CustomerId = 2, CustomerName = "Nguyễn Thị Kim Loan", PhoneNumber = "0918234567", Address = "45 Điện Biên Phủ, Quận Bình Thạnh, TPHCM", RewardPoints = 350, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 3, CustomerName = "Lê Minh Trí", PhoneNumber = "0977345678", Address = "88 Nam Kỳ Khởi Nghĩa, Quận 3, TPHCM", RewardPoints = 45, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 4, CustomerName = "Phạm Hồng Nhung", PhoneNumber = "0988456789", Address = "102 Quang Trung, Quận Gò Vấp, TPHCM", RewardPoints = 520, MembershipRank = "Bạch Kim" },
-                new Customer { CustomerId = 5, CustomerName = "Võ Thành Nam", PhoneNumber = "0909567890", Address = "15 Phan Xích Long, Quận Phú Nhuận, TPHCM", RewardPoints = 80, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 6, CustomerName = "Đỗ Thị Mỹ Duyên", PhoneNumber = "0933678901", Address = "234 Hoàng Văn Thụ, Quận Tân Bình, TPHCM", RewardPoints = 210, MembershipRank = "Bạc" },
-                new Customer { CustomerId = 7, CustomerName = "Hoàng Quốc Bảo", PhoneNumber = "0944789012", Address = "312 Ba Tháng Hai, Quận 10, TPHCM", RewardPoints = 15, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 8, CustomerName = "Bùi Lan Hương", PhoneNumber = "0966890123", Address = "56 Nguyễn Thị Thập, Quận 7, TPHCM", RewardPoints = 410, MembershipRank = "Vàng" },
-                new Customer { CustomerId = 9, CustomerName = "Đặng Tuấn Kiệt", PhoneNumber = "0922901234", Address = "79 Kinh Dương Vương, Quận Bình Tân, TPHCM", RewardPoints = 95, MembershipRank = "Chuẩn" },
-                new Customer { CustomerId = 10, CustomerName = "Ngô Thanh Vân", PhoneNumber = "0971012345", Address = "18 Hoàng Diệu, Quận 4, TPHCM", RewardPoints = 650, MembershipRank = "Bạch Kim" }
+                new Customer { CustomerId = 1, CustomerName = "Trần Văn Hoàng", PhoneNumber = "0903123456", Address = "123 Lê Lợi, Phường Bến Thành, TP.HCM", RewardPoints = 120, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 2, CustomerName = "Nguyễn Thị Kim Loan", PhoneNumber = "0918234567", Address = "45 Điện Biên Phủ, Phường Gia Định, TP.HCM", RewardPoints = 350, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 3, CustomerName = "Lê Minh Trí", PhoneNumber = "0977345678", Address = "88 Nam Kỳ Khởi Nghĩa, Phường Xuân Hòa, TP.HCM", RewardPoints = 45, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 4, CustomerName = "Phạm Hồng Nhung", PhoneNumber = "0988456789", Address = "102 Quang Trung, Phường Gò Vấp, TP.HCM", RewardPoints = 520, MembershipRank = "Bạch Kim" },
+                new Customer { CustomerId = 5, CustomerName = "Võ Thành Nam", PhoneNumber = "0909567890", Address = "15 Phan Xích Long, Phường Cầu Kiệu, TP.HCM", RewardPoints = 80, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 6, CustomerName = "Đỗ Thị Mỹ Duyên", PhoneNumber = "0933678901", Address = "234 Hoàng Văn Thụ, Phường Tân Sơn Hòa, TP.HCM", RewardPoints = 210, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 7, CustomerName = "Hoàng Quốc Bảo", PhoneNumber = "0944789012", Address = "312 Ba Tháng Hai, Phường Hòa Hưng, TP.HCM", RewardPoints = 15, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 8, CustomerName = "Bùi Lan Hương", PhoneNumber = "0966890123", Address = "56 Nguyễn Thị Thập, Phường Tân Hưng, TP.HCM", RewardPoints = 410, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 9, CustomerName = "Đặng Tuấn Kiệt", PhoneNumber = "0922901234", Address = "79 Kinh Dương Vương, Phường An Lạc, TP.HCM", RewardPoints = 95, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 10, CustomerName = "Ngô Thanh Vân", PhoneNumber = "0971012345", Address = "18 Hoàng Diệu, Phường Xóm Chiếu, TP.HCM", RewardPoints = 650, MembershipRank = "Bạch Kim" },
+                new Customer { CustomerId = 11, CustomerName = "Trương Đình Trọng", PhoneNumber = "0982123456", Address = "405 Lê Văn Khương, Phường Thới An, TP.HCM", RewardPoints = 30, MembershipRank = "Chuẩn" },
+                new Customer { CustomerId = 12, CustomerName = "Lý Mỹ Lệ", PhoneNumber = "0904234567", Address = "123 Long Thuận, Phường Long Phước, TP.HCM", RewardPoints = 180, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 13, CustomerName = "Vũ Đức Thịnh", PhoneNumber = "0915345678", Address = "67 Lũy Bán Bích, Phường Phú Thạnh, TP.HCM", RewardPoints = 290, MembershipRank = "Bạc" },
+                new Customer { CustomerId = 14, CustomerName = "Phan Bích Thủy", PhoneNumber = "0936456789", Address = "142 Phạm Thế Hiển, Phường Chánh Hưng, TP.HCM", RewardPoints = 480, MembershipRank = "Vàng" },
+                new Customer { CustomerId = 15, CustomerName = "Dương Gia Huy", PhoneNumber = "0977567890", Address = "89 An Dương Vương, Phường An Đông, TP.HCM", RewardPoints = 0, MembershipRank = "Chuẩn" }
             );
 
             // 6. ORDERS (8 hóa đơn POS, tổng tiền khớp với chi tiết bên dưới)
