@@ -7,10 +7,25 @@ using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Buổi 3: EF Core Code-First + SQL Server (CleanHouseDb)
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+// Buổi 3: EF Core Code-First. Mặc định SQL Server (CleanHouseDb),
+// đổi "DatabaseProvider": "MySql" trong appsettings.json để dùng MySQL
+// với ConnectionStrings:MySqlConnection.
+var databaseProvider = builder.Configuration["DatabaseProvider"] ?? "SqlServer";
 builder.Services.AddDbContext<CleanHouseDbContext>(options =>
-    options.UseSqlServer(connectionString));
+{
+    if (string.Equals(databaseProvider, "MySql", StringComparison.OrdinalIgnoreCase))
+    {
+        var mySqlConnectionString =
+            builder.Configuration.GetConnectionString("MySqlConnection");
+        options.UseMySql(mySqlConnectionString,
+            ServerVersion.AutoDetect(mySqlConnectionString));
+    }
+    else
+    {
+        options.UseSqlServer(
+            builder.Configuration.GetConnectionString("DefaultConnection"));
+    }
+});
 
 // JWT Bearer cho phân quyền Admin / Cashier / Warehouse (Buổi 4)
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
