@@ -23,20 +23,27 @@ namespace CleanHouse.WinForms
         {
             Text = "Quản trị Tài khoản";
             Size = new Size(1050, 660);
+            BackColor = UiTheme.Background;
+            Controls.Add(UiTheme.SectionTitle("PHÂN QUYỀN & TÀI KHOẢN", 16, 14));
 
-            dgvUsers.Location = new Point(16, 16);
-            dgvUsers.Size = new Size(650, 600);
+            dgvUsers.Location = new Point(16, 48);
+            dgvUsers.Size = new Size(650, 568);
             dgvUsers.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
                               AnchorStyles.Left | AnchorStyles.Right;
             dgvUsers.AllowUserToAddRows = false;
             dgvUsers.ReadOnly = true;
             dgvUsers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvUsers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            SetupUserGrid();
             dgvUsers.CellClick += dgvUsers_CellClick;
             Controls.Add(dgvUsers);
 
             int x = 690;
-            int y = 16;
+            var detailPanel = UiTheme.Card(678, 40, 364, 576);
+            detailPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            Controls.Add(detailPanel);
+            detailPanel.SendToBack();
+            Controls.Add(UiTheme.SectionTitle("CHI TIẾT & SỬA ĐỔI", x, 54));
+            int y = 92;
             AddField("Tên đăng nhập:", txtUsername, x, ref y);
             AddField("Họ và tên:", txtFullName, x, ref y);
             AddField("Mật khẩu:", txtPassword, x, ref y);
@@ -67,6 +74,67 @@ namespace CleanHouse.WinForms
             btnResetPassword.Click += btnResetPassword_Click;
             var btnToggleLock = AddButton("Khóa / Mở khóa", x + 170, y, 160);
             btnToggleLock.Click += btnToggleLock_Click;
+
+            UiTheme.StyleGrid(dgvUsers);
+            foreach (var input in new Control[]
+                     { txtUsername, txtFullName, txtPassword, cboRole })
+                UiTheme.StyleInput(input);
+            UiTheme.StyleButton(btnAddUser, UiTheme.ButtonKind.Primary);
+            UiTheme.StyleButton(btnLoad);
+            UiTheme.StyleButton(btnResetPassword, UiTheme.ButtonKind.Success);
+            UiTheme.StyleButton(btnToggleLock, UiTheme.ButtonKind.Danger);
+
+            // Menu chuột phải đơn giản như docs màn hình Phân quyền.
+            var menu = new ContextMenuStrip { Font = UiTheme.Font(10) };
+            var detailItem = new ToolStripMenuItem("Xem chi tiết");
+            detailItem.Click += (_, _) => txtFullName.Focus();
+            menu.Items.Add(detailItem);
+            var editItem = new ToolStripMenuItem("Sửa người dùng");
+            editItem.Click += (_, _) => txtFullName.Focus();
+            menu.Items.Add(editItem);
+            var resetItem = new ToolStripMenuItem("Reset mật khẩu");
+            resetItem.Click += (_, _) => btnResetPassword.PerformClick();
+            menu.Items.Add(resetItem);
+            var disableItem = new ToolStripMenuItem("Vô hiệu hóa / Kích hoạt");
+            disableItem.Click += (_, _) => btnToggleLock.PerformClick();
+            menu.Items.Add(disableItem);
+            dgvUsers.ContextMenuStrip = menu;
+            dgvUsers.CellMouseDown += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+                {
+                    dgvUsers.ClearSelection();
+                    dgvUsers.Rows[e.RowIndex].Selected = true;
+                    dgvUsers.CurrentCell =
+                        dgvUsers.Rows[e.RowIndex].Cells[Math.Max(0, e.ColumnIndex)];
+                    dgvUsers_CellClick(dgvUsers,
+                        new DataGridViewCellEventArgs(e.ColumnIndex, e.RowIndex));
+                }
+            };
+        }
+
+        // Đúng sáu cột bảng Users theo docs; mật khẩu chỉ hiện dấu hoa thị,
+        // IsActive là checkbox. API không trả PasswordHash thật.
+        private void SetupUserGrid()
+        {
+            dgvUsers.AutoGenerateColumns = false;
+            dgvUsers.Columns.Clear();
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "UserId", HeaderText = "UserId", Width = 70 });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "Username", HeaderText = "Username", Width = 130 });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "PasswordMask", HeaderText = "Password", Width = 110 });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = "FullName",
+                HeaderText = "Full Name",
+                AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
+            });
+            dgvUsers.Columns.Add(new DataGridViewTextBoxColumn
+                { DataPropertyName = "Role", HeaderText = "Role", Width = 110 });
+            dgvUsers.Columns.Add(new DataGridViewCheckBoxColumn
+                { DataPropertyName = "IsActive", HeaderText = "IsActive", Width = 80 });
         }
 
         private void AddField(string label, TextBox input, int x, ref int y)
@@ -251,5 +319,6 @@ namespace CleanHouse.WinForms
         public string FullName { get; set; } = string.Empty;
         public string Role { get; set; } = string.Empty;
         public bool IsActive { get; set; }
+        public string PasswordMask => "********";
     }
 }

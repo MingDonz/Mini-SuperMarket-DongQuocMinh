@@ -91,7 +91,20 @@
   Kiểm tra Orders/OrderDetails có dòng mới, tồn kho SP 4 giảm 2, SP 10 giảm 1, điểm khách tăng.
 - **Checkout Rollback:** đặt `quantity: 9999` cho một sản phẩm → 400 kèm `errorDetail` không đủ tồn kho; kiểm tra SSMS không có hóa đơn mới và tồn kho các sản phẩm còn lại trong giỏ không đổi.
 
-## 👨‍💻 6. Tác giả
+## 🎨 6. Giao diện Client WinForms (docs UI/UX)
+
+Chỉ áp lớp giao diện, giữ nguyên cấu trúc/endpoint/logic Buổi 3-5. Hệ thống màu/font/bảng/nút dùng chung ở `MiniSupermarket.WinForms/UiTheme.cs`:
+
+- **MainForm/Shell:** Sidebar tối màu + logo + thông tin nhân viên ở đáy, Header có breadcrumb `Trang chủ > phân hệ` và đồng hồ thời gian thực, nút phân hệ đang mở được tô sáng, phím tắt điều hướng F1-F6 theo vai trò.
+- **POS (F1):** bố cục 7:3 `GIỎ HÀNG` / `THANH TOÁN`, tổng cộng nổi bật, phương thức thanh toán nhanh Tiền mặt F8 / Chuyển khoản F9 / Thẻ F10, thanh toán & in hóa đơn F12, menu chuột phải xóa dòng/hủy giỏ.
+- **Danh mục & Sản phẩm:** bảng + vùng `CHI TIẾT & SỬA ĐỔI`, thêm mới F2, cập nhật/xóa trong vùng chi tiết và menu chuột phải. Sản phẩm có KPI tổng mặt hàng/sắp hết/hết hàng, dòng cam nhạt khi sắp hết và đỏ nhạt khi hết hàng.
+- **Khách hàng:** tìm theo tên/SĐT, thêm mới F6, dòng tím nhạt cho hạng Vàng/Bạch Kim, menu chuột phải cập nhật/xóa, thanh trạng thái đếm dòng.
+- **Tài khoản:** bảng đúng sáu cột UserId/Username/Password (dấu hoa thị)/Full Name/Role/IsActive (checkbox), menu chuột phải xem chi tiết/sửa/reset mật khẩu/vô hiệu hóa.
+- **Báo cáo:** filter Từ-Đến + Hôm nay/Hôm qua/Tuần này/Tháng này, KPI hóa đơn/doanh thu/bán chạy, bảng doanh thu theo thu ngân, Top sản phẩm bán chạy và biểu đồ cột doanh thu theo thu ngân vẽ từ dữ liệu Stored Procedure thật.
+
+Các mục trong ảnh minh họa chưa có dữ liệu trong schema hiện tại nên không bịa giao diện giả: hạn sử dụng/vị trí kệ, giá bán sỉ, email/tổng chi tiêu khách, đổi quà/voucher, import/export Excel, biểu đồ doanh thu theo giờ/tỉ trọng ngành hàng và nút cài đặt cửa hàng/POS/lịch sử. Muốn có các mục này cần bổ sung cột/bảng và API tương ứng trước.
+
+## 👨‍💻 7. Tác giả
 Họ tên sinh viên: Đồng Quốc Minh
 Mã sinh viên: 2124110316
 Lớp học phần: CCQ2411G

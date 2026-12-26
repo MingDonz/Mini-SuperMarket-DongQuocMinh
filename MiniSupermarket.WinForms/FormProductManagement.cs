@@ -22,6 +22,9 @@ namespace CleanHouse.WinForms
         private readonly NumericUpDown nudMinStock = new();
         private readonly ComboBox cboCategory = new();
         private readonly ComboBox cboSupplier = new();
+        private readonly Label lblKpiTotal = new();
+        private readonly Label lblKpiLowStock = new();
+        private readonly Label lblKpiOutOfStock = new();
 
         public FormProductManagement()
         {
@@ -33,6 +36,9 @@ namespace CleanHouse.WinForms
         {
             Text = "Quản lý Sản phẩm & Kho hàng";
             Size = new Size(1050, 660);
+            BackColor = UiTheme.Background;
+            KeyPreview = true;
+            KeyDown += FormProductManagement_KeyDown;
 
             AddLabel("Tìm barcode/tên:", 16, 18);
             txtSearchBarcode.Location = new Point(140, 14);
@@ -57,19 +63,32 @@ namespace CleanHouse.WinForms
                 await LoadProductsAsync();
             };
 
-            dgvProducts.Location = new Point(16, 56);
-            dgvProducts.Size = new Size(680, 560);
+            // KPI kho theo docs InventoryView, tính từ danh sách đang tải:
+            // tổng mặt hàng / sắp hết hàng (cam) / hết hàng (đỏ).
+            // Schema Clean House không có hạn sử dụng nên không bịa thẻ cận hạn.
+            Controls.Add(UiTheme.KpiCard("Tổng mặt hàng", lblKpiTotal, 16, 56, 218, UiTheme.Accent));
+            Controls.Add(UiTheme.KpiCard("Sản phẩm sắp hết hàng", lblKpiLowStock, 246, 56, 218, UiTheme.Warning));
+            Controls.Add(UiTheme.KpiCard("Sản phẩm hết hàng", lblKpiOutOfStock, 476, 56, 220, UiTheme.Danger));
+            Controls.Add(UiTheme.SectionTitle("BẢNG DANH MỤC SẢN PHẨM", 16, 140));
+
+            dgvProducts.Location = new Point(16, 168);
+            dgvProducts.Size = new Size(680, 448);
             dgvProducts.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
                                  AnchorStyles.Left | AnchorStyles.Right;
             dgvProducts.AllowUserToAddRows = false;
             dgvProducts.ReadOnly = true;
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvProducts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            SetupProductGrid();
             dgvProducts.CellClick += dgvProducts_CellClick;
             Controls.Add(dgvProducts);
 
             int x = 720;
-            int y = 56;
+            var detailPanel = UiTheme.Card(708, 48, 334, 568);
+            detailPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            Controls.Add(detailPanel);
+            detailPanel.SendToBack();
+            Controls.Add(UiTheme.SectionTitle("CHI TIẾT & SỬA ĐỔI", x, 60));
+            int y = 96;
             AddField("Mã SP:", txtId, x, ref y);
             txtId.ReadOnly = true;
             AddField("Mã vạch:", txtBarcode, x, ref y);
@@ -103,21 +122,113 @@ namespace CleanHouse.WinForms
             Controls.Add(cboSupplier);
             y += 48;
 
-            var btnAdd = AddButton("Thêm mới", x, y, 100);
+            var btnAdd = AddButton("THÊM SP MỚI (F2)", x, y, 150);
             btnAdd.Click += btnAdd_Click;
-            var btnUpdate = AddButton("Cập nhật", x + 110, y, 100);
+            var btnUpdate = AddButton("CẬP NHẬT", x + 160, y, 110);
             btnUpdate.Click += btnUpdate_Click;
-            var btnDelete = AddButton("Xóa", x + 220, y, 100);
+            var btnDelete = AddButton("XÓA", x + 160, y + 44, 110);
             btnDelete.Click += btnDelete_Click;
             if (!string.Equals(SessionManager.CurrentRole, "Admin",
                     StringComparison.OrdinalIgnoreCase))
             {
                 btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Admin)";
+                btnDelete.Text = "XÓA (Admin)";
             }
 
-            var btnClear = AddButton("Làm trống", x, y + 44, 100);
+            var btnClear = AddButton("Làm trống", x, y + 44, 150);
             btnClear.Click += (_, _) => ClearInputs();
+
+            UiTheme.StyleGrid(dgvProducts);
+            foreach (var input in new Control[]
+                     { txtSearchBarcode, cboFilterCategory, txtId, txtBarcode,
+                       txtProductName, txtUnit, nudCostPrice, nudPrice,
+                       nudStock, nudMinStock, cboCategory, cboSupplier })
+                UiTheme.StyleInput(input);
+            UiTheme.StyleButton(btnAdd, UiTheme.ButtonKind.Primary);
+            UiTheme.StyleButton(btnUpdate, UiTheme.ButtonKind.Success);
+            UiTheme.StyleButton(btnDelete, UiTheme.ButtonKind.Danger);
+            UiTheme.StyleButton(btnClear);
+
+            // Menu chuột phải trên bảng như docs: Sửa / Xem chi tiết / Xóa.
+            var menu = new ContextMenuStrip { Font = UiTheme.Font(10) };
+            var editItem = new ToolStripMenuItem("Sửa sản phẩm");
+            editItem.Click += (_, _) => txtProductName.Focus();
+            menu.Items.Add(editItem);
+            var detailItem = new ToolStripMenuItem("Xem chi tiết");
+            detailItem.Click += (_, _) => txtBarcode.Focus();
+            menu.Items.Add(detailItem);
+            var deleteItem = new ToolStripMenuItem("Xóa sản phẩm");
+            deleteItem.Click += (_, _) =>
+            {
+                if (btnDelete.Enabled)
+                    btnDelete.PerformClick();
+            };
+            menu.Items.Add(deleteItem);
+            dgvProducts.ContextMenuStrip = menu;
+            dgvProducts.CellMouseDown += (_, e) =>
+            {
+                if (e.Button == MouseButtons.Right && e.RowIndex >= 0)
+                {
+                    dgvProducts.ClearSelection();
+                    dgvProducts.Rows[e.RowIndex].Selected = true;
+                    dgvProducts.CurrentCell =
+                        dgvProducts.Rows[e.RowIndex].Cells[Math.Max(0, e.ColumnIndex)];
+                    dgvProducts_CellClick(dgvProducts,
+                        new DataGridViewCellEventArgs(e.ColumnIndex, e.RowIndex));
+                }
+            };
+            dgvProducts.CellFormatting += dgvProducts_CellFormatting;
+        }
+
+        // Cột bảng theo docs: ProductId, Barcode, ProductName, Category,
+        // CostPrice, SellingPrice (Price), StockQuantity, Unit + nhà cung cấp.
+        private void SetupProductGrid()
+        {
+            dgvProducts.AutoGenerateColumns = false;
+            dgvProducts.Columns.Clear();
+            void Col(string prop, string header, int width, string? format = null) =>
+                dgvProducts.Columns.Add(new DataGridViewTextBoxColumn
+                {
+                    DataPropertyName = prop,
+                    HeaderText = header,
+                    Width = width,
+                    DefaultCellStyle = format == null
+                        ? new DataGridViewCellStyle()
+                        : new DataGridViewCellStyle { Format = format }
+                });
+
+            Col("ProductId", "Mã SP", 56);
+            Col("Barcode", "Mã vạch", 104);
+            Col("ProductName", "Tên sản phẩm", 190);
+            Col("CategoryName", "Ngành hàng", 110);
+            Col("CostPrice", "Giá nhập", 86, "N0");
+            Col("Price", "Giá bán", 86, "N0");
+            Col("StockQuantity", "Tồn kho", 64);
+            Col("Unit", "ĐVT", 52);
+            Col("SupplierName", "Nhà cung cấp", 130);
+        }
+
+        private void dgvProducts_CellFormatting(
+            object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 ||
+                dgvProducts.Rows[e.RowIndex].DataBoundItem is not ProductDto product)
+                return;
+            var row = dgvProducts.Rows[e.RowIndex];
+            if (product.StockQuantity <= 0)
+                row.DefaultCellStyle.BackColor = UiTheme.OutOfStockRow;
+            else if (product.IsLowStock)
+                row.DefaultCellStyle.BackColor = UiTheme.LowStockRow;
+        }
+
+        // F2: mở nhập sản phẩm mới trong vùng CHI TIẾT & SỬA ĐỔI.
+        private void FormProductManagement_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.F2)
+                return;
+            e.Handled = true;
+            ClearInputs();
+            txtBarcode.Focus();
         }
 
         private void AddLabel(string text, int x, int y)
@@ -202,8 +313,14 @@ namespace CleanHouse.WinForms
                 var url = $"products/search?keyword={Uri.EscapeDataString(keyword)}" +
                           $"&categoryId={categoryId}";
                 var products = await ApiClientService.Client
-                    .GetFromJsonAsync<List<ProductDto>>(url);
+                    .GetFromJsonAsync<List<ProductDto>>(url)
+                    ?? new List<ProductDto>();
                 dgvProducts.DataSource = products;
+                lblKpiTotal.Text = products.Count.ToString("N0");
+                lblKpiLowStock.Text = products
+                    .Count(p => p.IsLowStock && p.StockQuantity > 0).ToString("N0");
+                lblKpiOutOfStock.Text = products
+                    .Count(p => p.StockQuantity <= 0).ToString("N0");
             }
             catch (Exception ex)
             {

@@ -18,6 +18,9 @@ namespace CleanHouse.WinForms
         private readonly TextBox txtCashReceived = new();
         private readonly Label lblChange = new();
         private readonly ComboBox cboPaymentMethod = new();
+        private readonly Button btnPayCash = new();
+        private readonly Button btnPayTransfer = new();
+        private readonly Button btnPayCard = new();
         private readonly Button btnCheckout = new();
         private readonly Button btnClearCart = new();
         private readonly Button btnFindCustomer = new();
@@ -33,26 +36,38 @@ namespace CleanHouse.WinForms
         {
             Text = "Bán hàng POS";
             Size = new Size(1050, 660);
+            BackColor = UiTheme.Background;
             KeyPreview = true;
             KeyDown += FormPOS_KeyDown;
+
+            // Bố cục 7:3 theo docs POSView: GIỎ HÀNG trái, THANH TOÁN phải.
+            var cartPanel = UiTheme.Card(8, 8, 666, 600);
+            cartPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
+                               AnchorStyles.Left | AnchorStyles.Right;
+            Controls.Add(cartPanel);
+            var payPanel = UiTheme.Card(682, 8, 344, 600);
+            payPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
+            Controls.Add(payPanel);
+            Controls.Add(UiTheme.SectionTitle("GIỎ HÀNG", 16, 14));
+            Controls.Add(UiTheme.SectionTitle("THANH TOÁN", 690, 14));
 
             var lblBarcode = new Label
             {
                 Text = "Quét mã vạch (Enter):",
                 AutoSize = true,
-                Location = new Point(16, 18),
-                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+                Location = new Point(16, 44),
+                Font = UiTheme.Font(11, FontStyle.Bold)
             };
             Controls.Add(lblBarcode);
 
-            txtBarcode.Location = new Point(190, 14);
+            txtBarcode.Location = new Point(190, 40);
             txtBarcode.Size = new Size(320, 28);
             txtBarcode.Font = new Font("Segoe UI", 12);
             txtBarcode.KeyDown += txtBarcode_KeyDown;
             Controls.Add(txtBarcode);
 
-            dgvCart.Location = new Point(16, 56);
-            dgvCart.Size = new Size(650, 520);
+            dgvCart.Location = new Point(16, 82);
+            dgvCart.Size = new Size(650, 494);
             dgvCart.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
                              AnchorStyles.Left | AnchorStyles.Right;
             dgvCart.AllowUserToAddRows = false;
@@ -61,55 +76,64 @@ namespace CleanHouse.WinForms
             Controls.Add(dgvCart);
 
             int x = 690;
-            AddLabel("SĐT khách thân thiết:", x, 18);
-            txtCustomerPhone.Location = new Point(x, 44);
+            AddLabel("SĐT khách thân thiết:", x, 44);
+            txtCustomerPhone.Location = new Point(x, 70);
             txtCustomerPhone.Size = new Size(220, 28);
             Controls.Add(txtCustomerPhone);
 
             btnFindCustomer.Text = "Tìm khách";
-            btnFindCustomer.Location = new Point(x + 228, 43);
+            btnFindCustomer.Location = new Point(x + 228, 69);
             btnFindCustomer.Size = new Size(100, 30);
             btnFindCustomer.Click += btnFindCustomer_Click;
             Controls.Add(btnFindCustomer);
 
             lblCustomerName.Text = "Khách vãng lai";
             lblCustomerName.AutoSize = true;
-            lblCustomerName.Location = new Point(x, 82);
+            lblCustomerName.Location = new Point(x, 108);
             lblCustomerName.Font = new Font("Segoe UI", 11, FontStyle.Bold);
             Controls.Add(lblCustomerName);
 
-            AddLabel("Hình thức thanh toán:", x, 122);
-            cboPaymentMethod.Location = new Point(x, 148);
+            AddLabel("Hình thức thanh toán:", x, 148);
+            cboPaymentMethod.Location = new Point(x, 174);
             cboPaymentMethod.Size = new Size(220, 28);
             cboPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
             cboPaymentMethod.Items.AddRange(new object[] { "Tiền mặt", "Chuyển khoản", "Thẻ" });
             cboPaymentMethod.SelectedIndex = 0;
+            cboPaymentMethod.Visible = false;
             Controls.Add(cboPaymentMethod);
 
-            AddLabel("Tổng tiền:", x, 196);
+            // Nút phương thức thanh toán nhanh kèm phím tắt như docs:
+            // Tiền mặt F8, Chuyển khoản F9, Thẻ F10. Vẫn ghi vào
+            // cboPaymentMethod để payload checkout giữ nguyên.
+            ConfigurePayButton(btnPayCash, "Tiền mặt\nF8", x, 0);
+            ConfigurePayButton(btnPayTransfer, "Chuyển khoản\nF9", x + 112, 1);
+            ConfigurePayButton(btnPayCard, "Thẻ POS\nF10", x + 224, 2);
+            HighlightPayButton();
+
+            AddLabel("TỔNG CỘNG:", x, 268);
             lblTotalAmount.Text = "0 đ";
             lblTotalAmount.AutoSize = true;
-            lblTotalAmount.Location = new Point(x, 222);
+            lblTotalAmount.Location = new Point(x, 294);
             lblTotalAmount.Font = new Font("Segoe UI", 22, FontStyle.Bold);
             lblTotalAmount.ForeColor = Color.FromArgb(192, 0, 0);
             Controls.Add(lblTotalAmount);
 
-            AddLabel("Tiền khách đưa:", x, 278);
-            txtCashReceived.Location = new Point(x, 304);
+            AddLabel("Tiền khách đưa:", x, 350);
+            txtCashReceived.Location = new Point(x, 376);
             txtCashReceived.Size = new Size(220, 28);
             txtCashReceived.Font = new Font("Segoe UI", 12);
             txtCashReceived.TextChanged += (_, _) => CalculateChange();
             Controls.Add(txtCashReceived);
 
-            AddLabel("Tiền thừa:", x, 344);
+            AddLabel("Tiền thừa:", x, 416);
             lblChange.Text = "0 đ";
             lblChange.AutoSize = true;
-            lblChange.Location = new Point(x, 370);
+            lblChange.Location = new Point(x, 442);
             lblChange.Font = new Font("Segoe UI", 16, FontStyle.Bold);
             Controls.Add(lblChange);
 
-            btnCheckout.Text = "THANH TOÁN (F9)";
-            btnCheckout.Location = new Point(x, 430);
+            btnCheckout.Text = "THANH TOÁN & IN HÓA ĐƠN (F12)";
+            btnCheckout.Location = new Point(x, 492);
             btnCheckout.Size = new Size(328, 56);
             btnCheckout.BackColor = Color.FromArgb(0, 128, 0);
             btnCheckout.ForeColor = Color.White;
@@ -119,7 +143,7 @@ namespace CleanHouse.WinForms
             Controls.Add(btnCheckout);
 
             btnClearCart.Text = "HỦY GIỎ HÀNG";
-            btnClearCart.Location = new Point(x, 498);
+            btnClearCart.Location = new Point(x, 556);
             btnClearCart.Size = new Size(328, 44);
             btnClearCart.BackColor = Color.FromArgb(192, 0, 0);
             btnClearCart.ForeColor = Color.White;
@@ -132,6 +156,64 @@ namespace CleanHouse.WinForms
                 txtBarcode.Focus();
             };
             Controls.Add(btnClearCart);
+
+            UiTheme.StyleGrid(dgvCart);
+            UiTheme.StyleInput(txtBarcode);
+            UiTheme.StyleInput(txtCustomerPhone);
+            UiTheme.StyleInput(txtCashReceived);
+            UiTheme.StyleButton(btnFindCustomer);
+            UiTheme.StyleButton(btnCheckout, UiTheme.ButtonKind.Success);
+            btnCheckout.Font = UiTheme.Font(13, FontStyle.Bold);
+            UiTheme.StyleButton(btnClearCart, UiTheme.ButtonKind.Danger);
+            lblTotalAmount.ForeColor = UiTheme.Danger;
+
+            // Menu chuột phải trên giỏ: xóa dòng đang chọn / hủy giỏ.
+            var cartMenu = new ContextMenuStrip { Font = UiTheme.Font(10) };
+            var removeItem = new ToolStripMenuItem("Xóa dòng đang chọn");
+            removeItem.Click += (_, _) => RemoveSelectedCartItem();
+            cartMenu.Items.Add(removeItem);
+            var clearItem = new ToolStripMenuItem("Hủy giỏ hàng");
+            clearItem.Click += (_, _) =>
+            {
+                _cart.Clear();
+                UpdateCartDisplay();
+            };
+            cartMenu.Items.Add(clearItem);
+            dgvCart.ContextMenuStrip = cartMenu;
+        }
+
+        private void ConfigurePayButton(Button button, string text, int x, int index)
+        {
+            button.Text = text;
+            button.Location = new Point(x, 200);
+            button.Size = new Size(104, 52);
+            button.Click += (_, _) =>
+            {
+                cboPaymentMethod.SelectedIndex = index;
+                HighlightPayButton();
+            };
+            Controls.Add(button);
+        }
+
+        private void HighlightPayButton()
+        {
+            var buttons = new[] { btnPayCash, btnPayTransfer, btnPayCard };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                UiTheme.StyleButton(buttons[i],
+                    i == cboPaymentMethod.SelectedIndex
+                        ? UiTheme.ButtonKind.Primary
+                        : UiTheme.ButtonKind.Secondary);
+            }
+        }
+
+        private void RemoveSelectedCartItem()
+        {
+            if (dgvCart.CurrentRow?.DataBoundItem is CartItemDto item)
+            {
+                _cart.Remove(item);
+                UpdateCartDisplay();
+            }
         }
 
         private void AddLabel(string text, int x, int y)
@@ -177,10 +259,27 @@ namespace CleanHouse.WinForms
 
         private void FormPOS_KeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.F9)
+            switch (e.KeyCode)
             {
-                e.Handled = true;
-                btnCheckout_Click(sender, e);
+                case Keys.F8:
+                    cboPaymentMethod.SelectedIndex = 0;
+                    HighlightPayButton();
+                    e.Handled = true;
+                    break;
+                case Keys.F9:
+                    cboPaymentMethod.SelectedIndex = 1;
+                    HighlightPayButton();
+                    e.Handled = true;
+                    break;
+                case Keys.F10:
+                    cboPaymentMethod.SelectedIndex = 2;
+                    HighlightPayButton();
+                    e.Handled = true;
+                    break;
+                case Keys.F12:
+                    e.Handled = true;
+                    btnCheckout_Click(sender, e);
+                    break;
             }
         }
 

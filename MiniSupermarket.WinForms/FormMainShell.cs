@@ -9,7 +9,11 @@ namespace CleanHouse.WinForms
         private readonly Panel panelTopHeader = new();
         private readonly Panel panelMainContent = new();
         private readonly Label lblTitle = new();
+        private readonly Label lblBreadcrumb = new();
+        private readonly Label lblClock = new();
         private readonly Label lblUserInfo = new();
+        private readonly Label lblSidebarUser = new();
+        private readonly System.Windows.Forms.Timer _clockTimer = new();
 
         private readonly Button btnPOS = new();
         private readonly Button btnCategory = new();
@@ -20,8 +24,8 @@ namespace CleanHouse.WinForms
         private readonly Button btnLogout = new();
 
         private Form? _activeForm;
-        private static readonly Color SidebarColor = Color.FromArgb(24, 30, 48);
-        private static readonly Color ActiveColor = Color.FromArgb(41, 100, 180);
+        private static readonly Color SidebarColor = UiTheme.Sidebar;
+        private static readonly Color ActiveColor = UiTheme.Accent;
 
         public FormMainShell()
         {
@@ -31,15 +35,18 @@ namespace CleanHouse.WinForms
 
         private void InitializeComponent()
         {
-            Text = "Hệ thống Quản lý Bán lẻ & Tồn kho - Clean House";
+            Text = "Clean House POS & Inventory";
             Size = new Size(1280, 720);
+            BackColor = UiTheme.Background;
+            KeyPreview = true;
+            KeyDown += FormMainShell_KeyDown;
             MinimumSize = new Size(1024, 600);
             StartPosition = FormStartPosition.CenterScreen;
 
             // Main content (Fill) thêm trước, Header (Top), Sidebar (Left) sau
             // để Sidebar chiếm trọn chiều cao bên trái.
             panelMainContent.Dock = DockStyle.Fill;
-            panelMainContent.BackColor = Color.FromArgb(244, 245, 247);
+            panelMainContent.BackColor = UiTheme.Background;
             Controls.Add(panelMainContent);
 
             panelTopHeader.Dock = DockStyle.Top;
@@ -47,16 +54,36 @@ namespace CleanHouse.WinForms
             panelTopHeader.BackColor = Color.White;
             Controls.Add(panelTopHeader);
 
+            // Header theo docs: breadcrumb Trang chủ > phân hệ + đồng hồ thời gian thực.
+            lblBreadcrumb.Text = "Trang chủ";
+            lblBreadcrumb.Font = UiTheme.Font(9.5f);
+            lblBreadcrumb.ForeColor = UiTheme.Muted;
+            lblBreadcrumb.AutoSize = true;
+            lblBreadcrumb.Location = new Point(16, 6);
+            panelTopHeader.Controls.Add(lblBreadcrumb);
+
             lblTitle.Text = "BÀN LÀM VIỆC HỆ THỐNG";
-            lblTitle.Font = new Font("Segoe UI", 14, FontStyle.Bold);
+            lblTitle.Font = UiTheme.Font(14, FontStyle.Bold);
+            lblTitle.ForeColor = UiTheme.Sidebar;
             lblTitle.AutoSize = true;
-            lblTitle.Location = new Point(16, 16);
+            lblTitle.Location = new Point(16, 24);
             panelTopHeader.Controls.Add(lblTitle);
 
-            lblUserInfo.Font = new Font("Segoe UI", 10);
+            lblClock.Font = UiTheme.Font(10, FontStyle.Bold);
+            lblClock.ForeColor = UiTheme.Muted;
+            lblClock.AutoSize = true;
+            lblClock.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblClock.Location = new Point(880, 6);
+            panelTopHeader.Controls.Add(lblClock);
+            _clockTimer.Interval = 1000;
+            _clockTimer.Tick += (_, _) => UpdateClock();
+            _clockTimer.Start();
+            UpdateClock();
+
+            lblUserInfo.Font = UiTheme.Font(10);
             lblUserInfo.AutoSize = true;
             lblUserInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblUserInfo.Location = new Point(760, 20);
+            lblUserInfo.Location = new Point(760, 32);
             panelTopHeader.Controls.Add(lblUserInfo);
 
             panelSidebar.Dock = DockStyle.Left;
@@ -66,27 +93,45 @@ namespace CleanHouse.WinForms
 
             var lblLogo = new Label
             {
-                Text = "🛒 Clean House POS",
+                Text = "Clean House",
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                Font = UiTheme.Font(16, FontStyle.Bold),
                 AutoSize = true,
-                Location = new Point(16, 18)
+                Location = new Point(16, 16)
             };
+            var lblLogoSub = new Label
+            {
+                Text = "POS & Inventory",
+                ForeColor = Color.FromArgb(148, 163, 184),
+                Font = UiTheme.Font(9.5f),
+                AutoSize = true,
+                Location = new Point(17, 46)
+            };
+            panelSidebar.Controls.Add(lblLogoSub);
             panelSidebar.Controls.Add(lblLogo);
 
-            ConfigureNavButton(btnPOS, "🛒 Bán hàng (POS)", 80, btnPOS_Click);
-            ConfigureNavButton(btnCategory, "📁 Quản lý Danh mục", 130, btnCategory_Click);
-            ConfigureNavButton(btnProduct, "📦 Quản lý Sản phẩm", 180, btnProduct_Click);
-            ConfigureNavButton(btnCustomer, "👥 Quản lý Khách hàng", 230, btnCustomer_Click);
-            ConfigureNavButton(btnReports, "📊 Báo cáo Doanh thu", 280, btnReports_Click);
-            ConfigureNavButton(btnUserManage, "🛡 Quản trị Tài khoản", 330, btnUserManage_Click);
+            ConfigureNavButton(btnPOS, "Thu ngân (POS)  F1", 84, btnPOS_Click);
+            ConfigureNavButton(btnCategory, "Danh mục  F2", 132, btnCategory_Click);
+            ConfigureNavButton(btnProduct, "Sản phẩm & Kho  F3", 180, btnProduct_Click);
+            ConfigureNavButton(btnCustomer, "Khách hàng  F4", 228, btnCustomer_Click);
+            ConfigureNavButton(btnReports, "Báo cáo  F5", 276, btnReports_Click);
+            ConfigureNavButton(btnUserManage, "Tài khoản & Cài đặt  F6", 324, btnUserManage_Click);
 
-            btnLogout.Text = "🚪 Đăng xuất";
+            // Thông tin nhân viên ở đáy Sidebar như docs MainForm.
+            lblSidebarUser.ForeColor = Color.FromArgb(203, 213, 225);
+            lblSidebarUser.Font = UiTheme.Font(9.5f);
+            lblSidebarUser.AutoSize = false;
+            lblSidebarUser.Size = new Size(202, 44);
+            lblSidebarUser.Location = new Point(16, 588);
+            lblSidebarUser.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+            panelSidebar.Controls.Add(lblSidebarUser);
+
+            btnLogout.Text = "Đăng xuất";
             btnLogout.FlatStyle = FlatStyle.Flat;
             btnLogout.FlatAppearance.BorderSize = 0;
             btnLogout.ForeColor = Color.White;
             btnLogout.BackColor = SidebarColor;
-            btnLogout.Font = new Font("Segoe UI", 11);
+            btnLogout.Font = UiTheme.Font(11);
             btnLogout.TextAlign = ContentAlignment.MiddleLeft;
             btnLogout.Size = new Size(230, 50);
             btnLogout.Location = new Point(0, 640);
@@ -103,7 +148,7 @@ namespace CleanHouse.WinForms
             button.FlatAppearance.BorderSize = 0;
             button.ForeColor = Color.White;
             button.BackColor = SidebarColor;
-            button.Font = new Font("Segoe UI", 11);
+            button.Font = UiTheme.Font(10.5f);
             button.TextAlign = ContentAlignment.MiddleLeft;
             button.Size = new Size(230, 45);
             button.Location = new Point(0, top);
@@ -117,7 +162,9 @@ namespace CleanHouse.WinForms
             lblUserInfo.Text =
                 $"Nhân viên: {SessionManager.CurrentUsername} | Vai trò: [{SessionManager.CurrentRole}]";
             lblUserInfo.Location = new Point(
-                Math.Max(16, panelTopHeader.Width - lblUserInfo.Width - 16), 20);
+                Math.Max(16, panelTopHeader.Width - lblUserInfo.Width - 16), 32);
+            lblSidebarUser.Text =
+                $"{SessionManager.CurrentFullName}\n{SessionManager.CurrentUsername} · {SessionManager.CurrentRole}";
 
             ApplyRolePermissions(SessionManager.CurrentRole);
             OpenDefaultScreenByRole(SessionManager.CurrentRole);
@@ -138,10 +185,20 @@ namespace CleanHouse.WinForms
             HideControlByName(childForm, "btnSwitchCustomer");
             HideControlByName(childForm, "btnSwitchCategory");
 
+            // Form Designer cũ (Danh mục/Khách hàng) nhận giao diện docs
+            // qua lớp UiTheme, không đổi handler hay cấu trúc của chúng.
+            if (childForm is FormCategoryManagement)
+                UiTheme.ApplyToLegacyForm(childForm, "F2");
+            else if (childForm is FormCustomerManagement)
+                UiTheme.ApplyToLegacyForm(childForm, "F6");
+            else
+                childForm.BackColor = UiTheme.Background;
+
             panelMainContent.Controls.Clear();
             panelMainContent.Controls.Add(childForm);
             panelMainContent.Tag = childForm;
             lblTitle.Text = screenTitle;
+            lblBreadcrumb.Text = "Trang chủ  >  " + BreadcrumbFor(senderButton);
             childForm.BringToFront();
             childForm.Show();
         }
@@ -225,6 +282,50 @@ namespace CleanHouse.WinForms
                         "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
                     break;
             }
+        }
+
+        private void UpdateClock()
+        {
+            lblClock.Text = DateTime.Now.ToString("dd/MM/yyyy  HH:mm:ss");
+            lblClock.Location = new Point(
+                Math.Max(16, panelTopHeader.Width - lblClock.Width - 16), 6);
+        }
+
+        private string BreadcrumbFor(Button button)
+        {
+            if (button == btnPOS) return "POS";
+            if (button == btnCategory) return "Danh mục";
+            if (button == btnProduct) return "Sản phẩm";
+            if (button == btnCustomer) return "Khách hàng";
+            if (button == btnReports) return "Báo cáo";
+            if (button == btnUserManage) return "Tài khoản & Cài đặt";
+            return "Trang chủ";
+        }
+
+        // Phím tắt điều hướng F1-F6, chỉ mở màn hình vai trò được phép thấy.
+        private void FormMainShell_KeyDown(object? sender, KeyEventArgs e)
+        {
+            Button? target = e.KeyCode switch
+            {
+                Keys.F1 => btnPOS,
+                Keys.F2 => btnCategory,
+                Keys.F3 => btnProduct,
+                Keys.F4 => btnCustomer,
+                Keys.F5 => btnReports,
+                Keys.F6 => btnUserManage,
+                _ => null
+            };
+            if (target == null || !target.Visible)
+                return;
+            // F2/F6 trong Form Danh mục/Khách hàng là phím Thêm mới của
+            // chính Form đó, không cướp phím khi đang ở đúng màn hình ấy.
+            if ((e.KeyCode == Keys.F2 &&
+                    (_activeForm is FormCategoryManagement ||
+                     _activeForm is FormProductManagement)) ||
+                (e.KeyCode == Keys.F6 && _activeForm is FormCustomerManagement))
+                return;
+            e.Handled = true;
+            target.PerformClick();
         }
 
         private void btnCategory_Click(object? sender, EventArgs e) =>

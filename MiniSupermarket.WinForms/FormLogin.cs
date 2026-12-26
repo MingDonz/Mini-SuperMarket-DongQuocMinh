@@ -8,6 +8,23 @@ namespace CleanHouse.WinForms
             Text = "Đăng nhập - Clean House POS";
             AcceptButton = btnLogin;
             txtPass.UseSystemPasswordChar = true;
+
+            // Giao diện docs: nền xám nhạt, thẻ trắng, nút chính màu nhấn.
+            BackColor = UiTheme.Background;
+            Font = UiTheme.Font(10.5f);
+            UiTheme.StyleInput(txtUser);
+            UiTheme.StyleInput(txtPass);
+            UiTheme.StyleButton(btnLogin, UiTheme.ButtonKind.Primary);
+            btnLogin.Text = "ĐĂNG NHẬP";
+            btnLogin.Height = Math.Max(btnLogin.Height, 40);
+            foreach (Control control in Controls)
+            {
+                if (control is Label label)
+                {
+                    label.Font = UiTheme.Font(10.5f, FontStyle.Bold);
+                    label.ForeColor = UiTheme.Text;
+                }
+            }
         }
 
         private async void btnLogin_Click(object sender, EventArgs e)
