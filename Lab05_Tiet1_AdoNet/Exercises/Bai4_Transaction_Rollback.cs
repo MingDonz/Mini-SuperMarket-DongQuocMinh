@@ -3,7 +3,8 @@ using Microsoft.Data.SqlClient;
 namespace Lab05_Tiet1_AdoNet.Exercises
 {
     // Tiết 4: mô phỏng ACID - trừ kho 2 sản phẩm trong một Transaction,
-    // sản phẩm thứ hai cố tình gây lỗi để quan sát Rollback khôi phục sản phẩm 1.
+    // mặt hàng thứ hai hết tồn kho thực tế nên giao dịch Rollback,
+    // tồn kho mặt hàng thứ nhất được khôi phục nguyên vẹn.
     public static class Bai4_Transaction_Rollback
     {
         public static void Run(string connString)
@@ -13,7 +14,9 @@ namespace Lab05_Tiet1_AdoNet.Exercises
             connection.Open();
 
             int stockBefore = GetStock(connection, 1);
+            int stockProduct2 = GetStock(connection, 2);
             Console.WriteLine($"-> Tồn kho sản phẩm 1 trước giao dịch: {stockBefore}");
+            Console.WriteLine($"-> Tồn kho sản phẩm 2 hiện tại: {stockProduct2}");
 
             using var transaction = connection.BeginTransaction();
             try
@@ -26,18 +29,25 @@ namespace Lab05_Tiet1_AdoNet.Exercises
                     Console.WriteLine("-> Đã trừ kho sản phẩm 1 (chưa Commit).");
                 }
 
-                // Cố tình gây lỗi: bảng không tồn tại.
-                using var cmd2 = new SqlCommand(
-                    "UPDATE BangKhongTonTai SET StockQuantity = 0 WHERE ProductId = 2",
+                // Khách mua sản phẩm 2 với số lượng vượt tồn kho thực tế.
+                int requestedQuantity = stockProduct2 + 1;
+                using var cmd2 = new SqlCommand(@"
+                    UPDATE Products
+                    SET StockQuantity = StockQuantity - @Quantity
+                    WHERE ProductId = 2 AND StockQuantity >= @Quantity",
                     connection, transaction);
-                cmd2.ExecuteNonQuery();
+                cmd2.Parameters.AddWithValue("@Quantity", requestedQuantity);
+                int rowsAffected = cmd2.ExecuteNonQuery();
+                if (rowsAffected == 0)
+                    throw new InvalidOperationException(
+                        "Mặt hàng thứ hai đã hết tồn kho thực tế!");
 
                 transaction.Commit();
             }
-            catch (SqlException ex)
+            catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
             {
                 transaction.Rollback();
-                Console.WriteLine($"-> Lỗi xảy ra: {ex.Message}");
+                Console.WriteLine($"-> [PHÁT SINH LỖI]: {ex.Message}");
                 Console.WriteLine("-> Đã Rollback toàn bộ giao dịch.");
             }
 
