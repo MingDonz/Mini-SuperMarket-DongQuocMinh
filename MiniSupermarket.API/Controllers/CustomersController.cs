@@ -58,6 +58,7 @@ namespace CleanHouse.API.Controllers
 
         // POST /api/customers
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] Customer newCustomer)
         {
             newCustomer.CustomerId = 0;
@@ -74,6 +75,7 @@ namespace CleanHouse.API.Controllers
 
         // PUT /api/customers/{id}
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] Customer updateCustomer)
         {
             var customer = await _context.Customers.FindAsync(id);

@@ -158,6 +158,17 @@ namespace CleanHouse.WinForms
             var btnUpdate = FindByName<Button>(form, "btnUpdate");
             var btnDelete = FindByName<Button>(form, "btnDelete");
 
+            bool isAdmin = string.Equals(SessionManager.CurrentRole, "Admin",
+                StringComparison.OrdinalIgnoreCase);
+            bool isCustomerForm = form is FormCustomerManagement;
+            if (isCustomerForm && !isAdmin)
+            {
+                // Cashier chỉ xem/tìm khách hàng, không thêm/sửa/xóa.
+                if (btnAdd != null) btnAdd.Visible = false;
+                if (btnUpdate != null) btnUpdate.Visible = false;
+                if (btnDelete != null) btnDelete.Visible = false;
+            }
+
             if (btnAdd != null)
                 btnAdd.Text = $"THÊM MỚI ({addShortcutLabel})";
             if (btnUpdate != null)
@@ -172,13 +183,13 @@ namespace CleanHouse.WinForms
                 var detailItem = new ToolStripMenuItem("Xem chi tiết");
                 detailItem.Click += (_, _) => FocusFirstDetailInput(form);
                 menu.Items.Add(detailItem);
-                if (btnUpdate != null)
+                if (btnUpdate != null && btnUpdate.Visible)
                 {
                     var updateItem = new ToolStripMenuItem("Cập nhật");
                     updateItem.Click += (_, _) => btnUpdate.PerformClick();
                     menu.Items.Add(updateItem);
                 }
-                if (btnDelete != null)
+                if (btnDelete != null && btnDelete.Visible)
                 {
                     var deleteItem = new ToolStripMenuItem("Xóa");
                     deleteItem.Click += (_, _) =>
