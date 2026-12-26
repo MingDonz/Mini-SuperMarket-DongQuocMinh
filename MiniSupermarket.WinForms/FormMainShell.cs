@@ -111,6 +111,17 @@ namespace CleanHouse.WinForms
             panelSidebar.Controls.Add(lblLogoSub);
             panelSidebar.Controls.Add(lblLogo);
 
+            // Đường nhấn xanh lá dưới thương hiệu, cùng ngôn ngữ với
+            // dải header của Form đăng nhập.
+            var pnlBrandLine = new Panel
+            {
+                BackColor = UiTheme.Success,
+                Size = new Size(230, 3),
+                Location = new Point(0, 74),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+            panelSidebar.Controls.Add(pnlBrandLine);
+
             ConfigureNavButton(btnPOS, "Thu ngân (POS)  F1", 84, btnPOS_Click);
             ConfigureNavButton(btnCategory, "Danh mục  F2", 132, btnCategory_Click);
             ConfigureNavButton(btnProduct, "Sản phẩm & Kho  F3", 180, btnProduct_Click);
@@ -124,7 +135,7 @@ namespace CleanHouse.WinForms
             lblSidebarUser.Font = UiTheme.Font(9.5f);
             lblSidebarUser.AutoSize = false;
             lblSidebarUser.Size = new Size(202, 44);
-            lblSidebarUser.Location = new Point(16, 588);
+            lblSidebarUser.Location = new Point(16, 556);
             lblSidebarUser.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             panelSidebar.Controls.Add(lblSidebarUser);
 
@@ -135,8 +146,11 @@ namespace CleanHouse.WinForms
             btnLogout.BackColor = SidebarColor;
             btnLogout.Font = UiTheme.Font(11);
             btnLogout.TextAlign = ContentAlignment.MiddleLeft;
-            btnLogout.Size = new Size(230, 50);
-            btnLogout.Location = new Point(0, 640);
+            btnLogout.Padding = new Padding(16, 0, 0, 0);
+            btnLogout.FlatAppearance.MouseOverBackColor = UiTheme.SidebarHover;
+            btnLogout.Cursor = Cursors.Hand;
+            btnLogout.Size = new Size(230, 48);
+            btnLogout.Location = new Point(0, 612);
             btnLogout.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             btnLogout.Click += btnLogout_Click;
             panelSidebar.Controls.Add(btnLogout);
@@ -152,7 +166,10 @@ namespace CleanHouse.WinForms
             button.BackColor = SidebarColor;
             button.Font = UiTheme.Font(10.5f);
             button.TextAlign = ContentAlignment.MiddleLeft;
-            button.Size = new Size(230, 45);
+            button.Padding = new Padding(16, 0, 0, 0);
+            button.FlatAppearance.MouseOverBackColor = UiTheme.SidebarHover;
+            button.Cursor = Cursors.Hand;
+            button.Size = new Size(230, 48);
             button.Location = new Point(0, top);
             button.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             button.Click += onClick;
@@ -267,6 +284,29 @@ namespace CleanHouse.WinForms
                     DialogResult = DialogResult.Cancel;
                     Close();
                     break;
+            }
+
+            LayoutNavButtons();
+        }
+
+        // Xếp lại các nút điều hướng đang hiển thị sát nhau từ dưới
+        // thương hiệu, để vai trò ít nút (Cashier/Warehouse) không bị
+        // khoảng trống của nút đã ẩn làm giãn cách.
+        private void LayoutNavButtons()
+        {
+            Button[] ordered =
+            {
+                btnPOS, btnCategory, btnProduct, btnCustomer,
+                btnReports, btnUserManage, btnInvoices
+            };
+
+            int top = 92;
+            foreach (Button button in ordered)
+            {
+                if (!button.Visible)
+                    continue;
+                button.Location = new Point(0, top);
+                top += button.Height + 4;
             }
         }
 
