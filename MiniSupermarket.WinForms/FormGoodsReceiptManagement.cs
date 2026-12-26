@@ -63,7 +63,6 @@ namespace CleanHouse.WinForms
             var createPanel = UiTheme.Card(632, 40, 394, 576);
             createPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             Controls.Add(createPanel);
-            createPanel.SendToBack();
             Controls.Add(UiTheme.SectionTitle("LẬP PHIẾU NHẬP MỚI", 648, 54));
 
             int x = 648;
@@ -153,6 +152,7 @@ namespace CleanHouse.WinForms
             UiTheme.StyleButton(btnSave, UiTheme.ButtonKind.Success);
             btnSave.Click += async (_, _) => await SaveReceiptAsync();
             Controls.Add(btnSave);
+            createPanel.SendToBack();
         }
 
         private void AddLabel(string text, int x, int y)

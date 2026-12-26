@@ -93,7 +93,6 @@ namespace CleanHouse.WinForms
             var detailPanel = UiTheme.Card(648, 40, 368, 576);
             detailPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             Controls.Add(detailPanel);
-            detailPanel.SendToBack();
             Controls.Add(UiTheme.SectionTitle("CHI TIẾT HÓA ĐƠN", 660, 54));
 
             lblInvoiceInfo.Location = new Point(660, 88);
@@ -195,6 +194,7 @@ namespace CleanHouse.WinForms
             };
 
             UiTheme.StyleInput(txtKeyword);
+            detailPanel.SendToBack();
         }
 
         private void SetupInvoiceGrid()

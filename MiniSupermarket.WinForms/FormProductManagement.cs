@@ -86,7 +86,6 @@ namespace CleanHouse.WinForms
             var detailPanel = UiTheme.Card(708, 48, 334, 568);
             detailPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             Controls.Add(detailPanel);
-            detailPanel.SendToBack();
             Controls.Add(UiTheme.SectionTitle("CHI TIẾT & SỬA ĐỔI", x, 60));
             int y = 96;
             AddField("Mã SP:", txtId, x, ref y);
@@ -178,6 +177,7 @@ namespace CleanHouse.WinForms
                 }
             };
             dgvProducts.CellFormatting += dgvProducts_CellFormatting;
+            detailPanel.SendToBack();
         }
 
         // Cột bảng theo docs: ProductId, Barcode, ProductName, Category,

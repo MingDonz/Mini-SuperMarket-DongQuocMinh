@@ -41,7 +41,6 @@ namespace CleanHouse.WinForms
             var detailPanel = UiTheme.Card(678, 40, 364, 576);
             detailPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
             Controls.Add(detailPanel);
-            detailPanel.SendToBack();
             Controls.Add(UiTheme.SectionTitle("CHI TIẾT & SỬA ĐỔI", x, 54));
             int y = 92;
             AddField("Tên đăng nhập:", txtUsername, x, ref y);
@@ -111,6 +110,7 @@ namespace CleanHouse.WinForms
                         new DataGridViewCellEventArgs(e.ColumnIndex, e.RowIndex));
                 }
             };
+            detailPanel.SendToBack();
         }
 
         // Đúng sáu cột bảng Users theo docs; mật khẩu chỉ hiện dấu hoa thị,
