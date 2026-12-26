@@ -104,7 +104,15 @@ Chỉ áp lớp giao diện, giữ nguyên cấu trúc/endpoint/logic Buổi 3-5
 
 Các mục trong ảnh minh họa chưa có dữ liệu trong schema hiện tại nên không bịa giao diện giả: hạn sử dụng/vị trí kệ, giá bán sỉ, email/tổng chi tiêu khách, đổi quà/voucher, import/export Excel, biểu đồ doanh thu theo giờ/tỉ trọng ngành hàng và nút cài đặt cửa hàng/POS/lịch sử. Muốn có các mục này cần bổ sung cột/bảng và API tương ứng trước.
 
-## 👨‍💻 7. Tác giả
+## 🧾 7. Hóa đơn cho thu ngân
+
+- API `GET /api/orders?date=yyyy-MM-dd&keyword=...` và `GET /api/orders/{id}`: **Admin xem tất cả hóa đơn, Cashier chỉ xem hóa đơn do chính mình lập** (lọc theo `CashierUsername` khớp tên đăng nhập trong JWT), Warehouse không có quyền.
+- WinForms thêm màn hình **Hóa đơn (F7)** cho Admin/Cashier: lọc theo ngày hoặc tất cả ngày, tìm theo mã hóa đơn/tên/SĐT khách, xem chi tiết từng mặt hàng, menu chuột phải Xem chi tiết/In/Xuất.
+- **In hóa đơn:** xem trước khổ giấy nhiệt 80mm rồi in bằng máy in mặc định.
+- **Xuất hóa đơn:** lưu file `.html` (mở bằng trình duyệt, in ra PDF được) hoặc `.txt`.
+- Sau khi thanh toán thành công ở POS, hệ thống hỏi **In hóa đơn ngay?** và mở xem trước hóa đơn vừa tạo.
+
+## 👨‍💻 8. Tác giả
 Họ tên sinh viên: Đồng Quốc Minh
 Mã sinh viên: 2124110316
 Lớp học phần: CCQ2411G

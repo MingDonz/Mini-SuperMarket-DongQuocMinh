@@ -19,6 +19,7 @@ namespace CleanHouse.WinForms
         private readonly Button btnCategory = new();
         private readonly Button btnProduct = new();
         private readonly Button btnCustomer = new();
+        private readonly Button btnInvoices = new();
         private readonly Button btnReports = new();
         private readonly Button btnUserManage = new();
         private readonly Button btnLogout = new();
@@ -116,6 +117,7 @@ namespace CleanHouse.WinForms
             ConfigureNavButton(btnCustomer, "Khách hàng  F4", 228, btnCustomer_Click);
             ConfigureNavButton(btnReports, "Báo cáo  F5", 276, btnReports_Click);
             ConfigureNavButton(btnUserManage, "Tài khoản & Cài đặt  F6", 324, btnUserManage_Click);
+            ConfigureNavButton(btnInvoices, "Hóa đơn  F7", 372, btnInvoices_Click);
 
             // Thông tin nhân viên ở đáy Sidebar như docs MainForm.
             lblSidebarUser.ForeColor = Color.FromArgb(203, 213, 225);
@@ -236,6 +238,7 @@ namespace CleanHouse.WinForms
                     btnCustomer.Visible = true;
                     btnReports.Visible = true;
                     btnUserManage.Visible = true;
+                    btnInvoices.Visible = true;
                     break;
 
                 case "CASHIER":
@@ -245,6 +248,7 @@ namespace CleanHouse.WinForms
                     btnProduct.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
+                    btnInvoices.Visible = true;
                     break;
 
                 case "WAREHOUSE":
@@ -252,6 +256,7 @@ namespace CleanHouse.WinForms
                     btnCustomer.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
+                    btnInvoices.Visible = false;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     break;
@@ -297,12 +302,13 @@ namespace CleanHouse.WinForms
             if (button == btnCategory) return "Danh mục";
             if (button == btnProduct) return "Sản phẩm";
             if (button == btnCustomer) return "Khách hàng";
+            if (button == btnInvoices) return "Hóa đơn";
             if (button == btnReports) return "Báo cáo";
             if (button == btnUserManage) return "Tài khoản & Cài đặt";
             return "Trang chủ";
         }
 
-        // Phím tắt điều hướng F1-F6, chỉ mở màn hình vai trò được phép thấy.
+        // Phím tắt điều hướng F1-F7, chỉ mở màn hình vai trò được phép thấy.
         private void FormMainShell_KeyDown(object? sender, KeyEventArgs e)
         {
             Button? target = e.KeyCode switch
@@ -313,6 +319,7 @@ namespace CleanHouse.WinForms
                 Keys.F4 => btnCustomer,
                 Keys.F5 => btnReports,
                 Keys.F6 => btnUserManage,
+                Keys.F7 => btnInvoices,
                 _ => null
             };
             if (target == null || !target.Visible)
@@ -343,6 +350,23 @@ namespace CleanHouse.WinForms
         private void btnCustomer_Click(object? sender, EventArgs e) =>
             OpenChildForm(new FormCustomerManagement(),
                 "QUẢN LÝ KHÁCH HÀNG & TÍCH ĐIỂM", btnCustomer);
+
+        private void btnInvoices_Click(object? sender, EventArgs e)
+        {
+            // Thu ngân và Admin được xem hóa đơn; API lọc tiếp theo
+            // CashierUsername nên thu ngân chỉ thấy hóa đơn của mình.
+            if (!string.Equals(SessionManager.CurrentRole, "Admin",
+                    StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(SessionManager.CurrentRole, "Cashier",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show("Bạn không có quyền xem hóa đơn bán hàng!",
+                    "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormInvoiceManagement(),
+                "HÓA ĐƠN BÁN HÀNG", btnInvoices);
+        }
 
         private void btnReports_Click(object? sender, EventArgs e)
         {

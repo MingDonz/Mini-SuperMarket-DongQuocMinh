@@ -427,8 +427,35 @@ namespace CleanHouse.WinForms
                     .PostAsJsonAsync("checkout", orderRequest);
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Thanh toán thành công và đã in hóa đơn!",
-                        "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    // Lấy mã hóa đơn vừa tạo để in/xuất ngay tại quầy.
+                    int? newOrderId = null;
+                    string newOrderCode = string.Empty;
+                    try
+                    {
+                        var json = await response.Content.ReadAsStringAsync();
+                        using var doc = System.Text.Json.JsonDocument.Parse(json);
+                        if (doc.RootElement.TryGetProperty("orderId", out var idElement))
+                            newOrderId = idElement.GetInt32();
+                        if (doc.RootElement.TryGetProperty("orderCode", out var codeElement))
+                            newOrderCode = codeElement.GetString() ?? string.Empty;
+                    }
+                    catch
+                    {
+                        // Thanh toán đã thành công; lỗi đọc mã hóa đơn không
+                        // được làm hỏng luồng bán hàng.
+                    }
+
+                    var printConfirm = MessageBox.Show(
+                        $"Thanh toán thành công hóa đơn {newOrderCode}!\n\nIn hóa đơn ngay?",
+                        "Thành công", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                    if (printConfirm == DialogResult.Yes && newOrderId.HasValue)
+                    {
+                        var invoice = await ApiClientService.Client
+                            .GetFromJsonAsync<OrderInvoiceDto>($"orders/{newOrderId.Value}");
+                        if (invoice != null)
+                            InvoicePrinter.ShowPrintPreview(invoice, this);
+                    }
+
                     _cart.Clear();
                     UpdateCartDisplay();
                     txtCashReceived.Clear();
